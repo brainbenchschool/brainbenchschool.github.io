@@ -724,6 +724,21 @@ html.dark .toast{background:#16213a}
 .stat:hover .flip,.stat:focus-visible .flip,.stat.flipped .flip{transform:rotateY(180deg)}
 .face>span{display:block;margin-top:10px;font-size:15px;color:#ecd9df}
 .hero h1{transition:text-shadow .2s}
+
+/* ===== v11: languages ===== */
+.tb-right{display:flex;align-items:center;gap:16px}
+.lang{display:inline-flex;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#cfd6df;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;transition:background .3s,color .3s}
+.lang button.on{background:#fff;color:var(--navy)}
+html.dark .lang button.on{background:var(--gold);color:#1a1206}
+.lang button[data-l=ur]{font-family:'Noto Nastaliq Urdu',serif;font-size:12px;line-height:1.4}
+html[lang=te] body{font-family:'Noto Sans Telugu',var(--sans)}
+html[lang=te] :is(h1,h2,h3,.h2,blockquote){font-family:'Noto Serif Telugu',var(--serif);letter-spacing:0}
+[dir=rtl].tr{font-family:'Noto Nastaliq Urdu',var(--serif)!important;line-height:2.1!important;letter-spacing:0!important}
+h1[dir=rtl].tr,.h2[dir=rtl].tr{line-height:1.9!important}
+.tr-fade{animation:trf .5s var(--ease)}
+@keyframes trf{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:720px){.pfx{display:none}.tb-right{gap:10px}.lang button{padding:3px 8px}}
 </style>
 </head>
 <body>
@@ -735,7 +750,7 @@ html.dark .toast{background:#16213a}
 <div class="topbar">
   <div class="wrap">
     <span class="addr">Shashab Gutta, Mahabubnagar, Telangana<span class="sep">|</span>Nursery to Class X</span>
-    <span>Admissions enquiries: <a href="tel:+917799779913">+91 77997 79913</a></span>
+    <span class="tb-right"><span><span class="pfx">Admissions enquiries: </span><a href="tel:+917799779913">+91 77997 79913</a></span><span class="lang" role="group" aria-label="Language"><button data-l="en" class="on">EN</button><button data-l="te" lang="te">తెలుగు</button><button data-l="ur" lang="ur">اردو</button></span></span>
   </div>
 </div>
 
@@ -1667,6 +1682,74 @@ html.dark .toast{background:#16213a}
     const dark = document.documentElement.classList.contains('dark'), c = dark ? '0,0,0' : '110,29,56';
     h1.style.textShadow = [1, 2, 3, 4, 5, 6].map(i => `${(dx * i * 2.2).toFixed(1)}px ${(dy * i * 2.2).toFixed(1)}px 0 rgba(${c},${(.07 - i * .009).toFixed(3)})`).join(',');
   });
+})();
+</script>
+<script>
+(() => {
+  const T = {
+te:{nav:['మా గురించి','వీడియో','విద్య','విజయాలు','పాఠశాల జీవితం','ప్రవేశాలు','సంప్రదించండి'],h1:['కలిసి మనం','జీవితాలను మారుస్తున్నాం'],
+lead:'మహబూబ్‌నగర్, షాషబ్ గుట్టలోని బ్రెయిన్‌బెంచ్ హై స్కూల్ పిల్లలకు నర్సరీ మొదటి రోజు నుండి పదవ తరగతి బోర్డు పరీక్షల వరకు శ్రద్ధతో కూడిన విద్యను అందిస్తుంది.',
+b1:'ప్రవేశ విచారణ',b2:'పాఠశాల గురించి',stats:['స్థాపించిన సంవత్సరం','SSC ఫలితాలు','SSCలో 500కి పైగా మార్కులు సాధించిన విద్యార్థులు','అత్యధిక SSC మార్కులు, 2024–25'],
+film:['చూడండి','30 సెకన్లలో బ్రెయిన్‌బెంచ్','మా ప్రాంగణం, మా ఛైర్మన్, మా తరగతి గదులు మరియు మా గర్వకారణమైన క్షణాలపై ఒక చిన్న చిత్రం.'],
+about:['బ్రెయిన్‌బెంచ్ గురించి','ఉన్నత లక్ష్యాలతో మన ఊరి పాఠశాల','2016 నుండి బ్రెయిన్‌బెంచ్ హై స్కూల్ షాషబ్ గుట్ట మరియు మహబూబ్‌నగర్ అంతటా కుటుంబాలకు సేవ చేస్తూ, నర్సరీ నుండి పదవ తరగతి వరకు బోధిస్తోంది.'],
+chairman:['ఛైర్మన్ సందేశం','మా కుటుంబాలకు ఒక సందేశం'],journey:['మా ప్రయాణం','జీవితాలను మారుస్తున్న పది సంవత్సరాలు'],
+academics:['విద్య','నర్సరీ నుండి పదవ తరగతి వరకు ఒకే చోట','ప్రతి దశలోనూ పిల్లలు మాతో ఎదుగుతారు — అదే శ్రద్ధగల ఉపాధ్యాయులతో, SSC బోర్డు పరీక్షల వరకు స్పష్టమైన మార్గంతో.'],
+achievements:['విజయాలు','2024–25 SSC బ్యాచ్‌ను చూసి గర్విస్తున్నాం','మా విద్యార్థులు SSC బోర్డు పరీక్షల్లో అద్భుతమైన ఫలితాలు సాధిస్తూనే ఉన్నారు.'],
+gallery:['పాఠశాల జీవితం','పాఠశాలలోని మధుర క్షణాలు','పాఠాలు, వేడుకలు మరియు గర్వించదగిన రోజులు. పెద్దగా చూడటానికి ఏదైనా ఫోటోను నొక్కండి.'],
+adm:['ప్రవేశ విచారణలకు స్వాగతం','మేము నర్సరీ నుండి పదవ తరగతి వరకు విద్యార్థులను చేర్చుకుంటాము. సీట్ల లభ్యత, ఫీజులు మరియు అవసరమైన పత్రాల కోసం పాఠశాల కార్యాలయానికి కాల్ చేయండి లేదా పాఠశాల సమయంలో మమ్మల్ని సందర్శించండి.'],
+form:['విచారణ పంపండి','తల్లిదండ్రుల పేరు','ప్రవేశం కోరుతున్న తరగతి','పిల్లల పుట్టిన తేదీ ','సందేశం (ఐచ్ఛికం)','WhatsAppలో పంపండి'],
+faq:['ప్రశ్నలు','తల్లిదండ్రుల కోసం సమాధానాలు'],contact:['సంప్రదించండి','మమ్మల్ని సందర్శించండి లేదా కాల్ చేయండి','ప్రవేశాలు, సందర్శనలు లేదా ఇతర విచారణల కోసం పాఠశాల కార్యాలయానికి కాల్ చేయండి లేదా ప్రాంగణానికి రండి.']},
+ur:{nav:['ہمارے بارے میں','ویڈیو','تعلیم','کامیابیاں','اسکول کی زندگی','داخلے','رابطہ'],h1:['مل کر ہم','زندگیاں بدل رہے ہیں'],
+lead:'شاشب گٹہ، محبوب نگر میں واقع برین بینچ ہائی اسکول بچوں کو نرسری کے پہلے دن سے دسویں جماعت کے بورڈ امتحانات تک محبت بھرا تعلیمی ماحول فراہم کرتا ہے۔',
+b1:'داخلے کی معلومات',b2:'اسکول کے بارے میں',stats:['سالِ قیام','SSC نتائج','SSC میں 500 سے زائد نمبر لینے والے طلبہ','سب سے زیادہ SSC نمبر، 2024–25'],
+film:['دیکھیے','تیس سیکنڈ میں برین بینچ','ہمارے کیمپس، ہمارے چیئرمین، ہماری کلاسوں اور ہمارے قابلِ فخر لمحات پر ایک مختصر فلم۔'],
+about:['برین بینچ کا تعارف','اعلیٰ توقعات کے ساتھ ہمارے محلے کا اسکول','2016 سے برین بینچ ہائی اسکول شاشب گٹہ اور پورے محبوب نگر کے خاندانوں کی خدمت کر رہا ہے، اور نرسری سے دسویں جماعت تک تعلیم دیتا ہے۔'],
+chairman:['چیئرمین کا پیغام','ہمارے خاندانوں کے نام ایک پیغام'],journey:['ہمارا سفر','زندگیاں بدلنے کے دس سال'],
+academics:['تعلیم','نرسری سے دسویں جماعت تک ایک ہی چھت تلے','بچے ہر مرحلے میں ہمارے ساتھ پروان چڑھتے ہیں، انہی شفیق اساتذہ کے ساتھ اور SSC بورڈ امتحانات تک ایک واضح راستے کے ساتھ۔'],
+achievements:['کامیابیاں','ہمیں اپنے 2024–25 کے SSC بیچ پر فخر ہے','ہمارے طلبہ SSC بورڈ امتحانات میں شاندار نتائج حاصل کر رہے ہیں۔'],
+gallery:['اسکول کی زندگی','اسکول کے یادگار لمحات','اسباق، تقریبات اور فخر کے دن۔ کسی بھی تصویر کو بڑا دیکھنے کے لیے اس پر ٹیپ کریں۔'],
+adm:['داخلے کی معلومات کے لیے خوش آمدید','ہم نرسری سے دسویں جماعت تک داخلہ دیتے ہیں۔ نشستوں کی دستیابی، فیس اور ضروری دستاویزات کے لیے اسکول آفس کو کال کریں، یا اسکول کے اوقات میں تشریف لائیں۔'],
+form:['معلومات بھیجیں','والدین کا نام','داخلے کے لیے جماعت','بچے کی تاریخِ پیدائش ','پیغام (اختیاری)','WhatsApp پر بھیجیں'],
+faq:['سوالات','والدین کے لیے جوابات'],contact:['رابطہ','ہم سے ملیں یا کال کریں','داخلے، دورے یا کسی اور معلومات کے لیے اسکول آفس کو کال کریں یا کیمپس تشریف لائیں۔']}};
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const orig = new Map(), root = document.documentElement;
+  const keep = el => { if (!orig.has(el)) orig.set(el, { h: el.innerHTML, d: el.getAttribute('dir') }); };
+  const firstText = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 3 }); return w.nextNode(); };
+  const words = t => t.split(/\s+/).map((w, i) => `<span class="w"><span style="--wi:${i}">${w}</span></span>`).join(' ');
+  let L = 'en';
+  const set = (el, txt, mode) => {
+    if (!el || txt == null) return; keep(el);
+    if (mode === 'h2') { if (L === 'ur') el.textContent = txt; else el.innerHTML = words(txt); }
+    else if (mode === 'node') { const n = firstText(el); if (n) n.textContent = txt; }
+    else el.textContent = txt;
+    el.classList.add('tr'); if (L === 'ur') el.setAttribute('dir', 'rtl'); else el.removeAttribute('dir');
+    el.classList.remove('tr-fade'); void el.offsetWidth; el.classList.add('tr-fade');
+  };
+  const sec = (id, arr, leadSel = '.lead') => { const s = document.getElementById(id); if (!s || !arr) return; set($('.kicker', s), arr[0]); set($('.h2', s), arr[1], 'h2'); if (arr[2]) set($(leadSel, s), arr[2]); };
+  const fonts = { te: 'Noto+Sans+Telugu:wght@400;600&family=Noto+Serif+Telugu:wght@600', ur: 'Noto+Nastaliq+Urdu:wght@400;600' };
+  const loadFont = l => { if (!fonts[l] || $(`link[data-f=${l}]`)) return; const k = document.createElement('link'); k.rel = 'stylesheet'; k.dataset.f = l; k.href = `https://fonts.googleapis.com/css2?family=${fonts[l]}&display=swap`; document.head.appendChild(k); };
+  const apply = l => {
+    // restore English first
+    orig.forEach((o, el) => { el.innerHTML = o.h; o.d ? el.setAttribute('dir', o.d) : el.removeAttribute('dir'); el.classList.remove('tr'); });
+    orig.clear(); L = l; root.lang = l === 'en' ? 'en' : l;
+    $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+    try { localStorage.setItem('bb-lang', l); } catch (e) {}
+    if (l === 'en') return;
+    loadFont(l); const t = T[l];
+    const hrefs = ['#about', '#film', '#academics', '#achievements', '#gallery', '#admissions', '#contact'];
+    hrefs.forEach((h, i) => $$(`.nav a[href="${h}"], .mobile-nav a[href="${h}"]`).forEach(a => set(a, t.nav[i])));
+    const h1 = $('.hero h1'); keep(h1); const svg = $('.accent svg', h1).outerHTML;
+    h1.innerHTML = l === 'ur' ? `<span>${t.h1[0]}</span><br><span class="accent">${t.h1[1]}${svg}</span>` : `<span class="w"><span>${t.h1[0]}</span></span> <span class="w"><span class="accent">${t.h1[1]}${svg}</span></span>`;
+    h1.classList.add('tr'); if (l === 'ur') h1.setAttribute('dir', 'rtl');
+    set($('.hero-lead'), t.lead); set($('.hero-actions a:nth-child(1)'), t.b1, 'node'); set($('.hero-actions a:nth-child(2)'), t.b2);
+    $$('.stat .face:not(.back) > span').forEach((e, i) => set(e, t.stats[i]));
+    ['film', 'about', 'chairman', 'journey', 'academics', 'achievements', 'gallery', 'faq', 'contact'].forEach(id => sec(id, t[id]));
+    const ac = $('.adm-card'); set($('.h2', ac), t.adm[0], 'h2'); set($('.adm-card > div > p'), t.adm[1]);
+    const f = $('#enquiry'); set($('h3', f), t.form[0]); $$('label > span', f).forEach((sp, i) => i < 4 && set(sp, t.form[i + 1], 'node')); set($('button[type=submit]', f), t.form[5], 'node');
+  };
+  $$('.lang button').forEach(b => b.addEventListener('click', () => apply(b.dataset.l)));
+  let saved = 'en'; try { saved = localStorage.getItem('bb-lang') || 'en'; } catch (e) {}
+  if (saved !== 'en') apply(saved);
 })();
 </script>
 </body>
