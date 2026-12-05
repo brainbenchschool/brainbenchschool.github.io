@@ -102,7 +102,7 @@ p{margin:0}
 .eyebrow b{background:var(--maroon);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600}
 .hero h1{font-size:clamp(40px,5.4vw,70px);margin:22px 0 22px;font-weight:600;letter-spacing:-.02em}
 .hero h1 .accent{color:var(--maroon);position:relative;white-space:nowrap}
-.hero h1 .accent svg{position:absolute;left:0;bottom:-10px;width:100%;height:14px;overflow:visible}
+.hero h1 .accent svg{position:absolute;left:0;bottom:-4px;width:100%;height:14px;overflow:visible}
 .hero h1 .accent path{stroke:var(--gold);stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.4s var(--ease) 1s}
 .loaded .hero h1 .accent path{stroke-dashoffset:0}
 .hero-lead{font-size:19px;color:var(--muted);max-width:520px}
@@ -116,7 +116,7 @@ p{margin:0}
 .collage img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 1.6s var(--ease)}
 .loaded .collage img{transform:scale(1)}
 .c1{left:0;top:6%;width:52%;height:84%;z-index:2}
-.c1 img{object-position:center 30%}
+
 .c2{right:0;top:0;width:44%;height:46%}
 .c3{right:4%;bottom:0;width:44%;height:46%;z-index:1}
 .collage .float{animation:float 7s ease-in-out infinite}
@@ -126,7 +126,7 @@ p{margin:0}
 .badge img{width:42px;height:42px}
 .badge strong{display:block;font-family:var(--serif);font-size:17px;color:var(--navy);line-height:1.2}
 .badge span{font-size:13px;color:var(--muted)}
-.scroll-cue{position:absolute;left:50%;bottom:22px;translate:-50% 0;width:26px;height:42px;border:2px solid #b9aea3;border-radius:14px}
+.scroll-cue{position:absolute;left:50%;bottom:86px;z-index:2;translate:-50% 0;width:26px;height:42px;border:2px solid #b9aea3;border-radius:14px}
 .scroll-cue::after{content:'';position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--maroon);animation:cue 1.8s var(--ease) infinite}
 @keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
 
@@ -210,7 +210,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
 /* academics */
 .academics{background:var(--paper)}
 .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
-.stage{background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.stage{position:relative;background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
 .stage.done:hover{transform:translateY(-8px);box-shadow:0 30px 50px -28px rgba(20,35,58,.45)}
 .stage-img{aspect-ratio:16/11;overflow:hidden;position:relative}
 .stage-img img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
@@ -365,6 +365,115 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
   .reveal,.enter,.wipe{opacity:1!important;transform:none!important;clip-path:none!important}
   .wipe img,.collage img{transform:none!important}
 }
+
+/* ===== v2: interactive + cinematic layer ===== */
+.fabric{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 55%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 55%);touch-action:pan-y}
+.fabric-hint{position:absolute;left:max(24px,calc((100vw - 1180px)/2));bottom:80px;z-index:2;font-size:12.5px;color:#9a8f86;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity 1s 2.4s}
+.loaded .fabric-hint{opacity:1}
+.fabric-hint i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,154,62,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(201,154,62,0)}100%{box-shadow:0 0 0 0 rgba(201,154,62,0)}}
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.loaded .split .w>span{transform:none}
+.split{opacity:1!important;transform:none!important}
+.c1 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.c1 .slide.on{opacity:1}
+.c1 .slide img{transform:scale(1.12);transition:transform 6s linear}
+.c1 .slide.on img{transform:scale(1)}
+.c1 .slide-cap{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(255,255,255,.94);color:var(--navy);font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;transition:opacity .4s}
+.c1 .dots{position:absolute;right:14px;bottom:18px;z-index:2;display:flex;gap:5px}
+.c1 .dots b{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.55);transition:width .4s var(--ease),background .4s}
+.c1 .dots b.on{width:20px;background:#fff}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:70px;z-index:1;pointer-events:none}
+.wave svg{width:100%;height:100%;display:block}
+.wave path{animation:wave 9s ease-in-out infinite alternate}
+@keyframes wave{to{d:path("M0 40 C 240 10, 480 70, 720 38 S 1200 10, 1440 42 V 70 H 0 Z")}}
+
+/* film */
+.film{background:var(--white);padding:110px 0 100px}
+.film-grid{display:grid;grid-template-columns:1fr;gap:34px}
+.film-head{display:flex;justify-content:space-between;align-items:end;gap:40px}
+.film-head .lead{max-width:420px;margin:0}
+.player{position:relative;border-radius:22px;overflow:hidden;background:#120c12;box-shadow:0 40px 80px -40px rgba(20,35,58,.6);aspect-ratio:16/9;isolation:isolate;transform:perspective(1400px) rotateX(var(--rx,8deg)) scale(var(--ps,.94));transition:transform .2s linear}
+.player video{width:100%;height:100%;object-fit:cover;display:block}
+.player-ui{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;display:flex;align-items:center;gap:14px;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);color:#fff;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s var(--ease)}
+.player:hover .player-ui,.player.paused .player-ui,.player:focus-within .player-ui{opacity:1;transform:none}
+.pbtn{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;flex-shrink:0;transition:background .25s,transform .25s var(--ease);backdrop-filter:blur(6px)}
+.pbtn:hover{background:rgba(255,255,255,.3);transform:scale(1.06)}
+.pbtn svg{width:18px;height:18px}
+.ptrack{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.25);cursor:pointer;position:relative}
+.ptrack i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--gold)}
+.ptrack b{position:absolute;top:-3px;width:2px;height:11px;background:rgba(255,255,255,.6);border-radius:1px}
+.big-play{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--maroon);display:grid;place-items:center;z-index:2;transition:transform .4s var(--ease),opacity .4s;box-shadow:0 0 0 0 rgba(255,255,255,.5);animation:ring 2.4s infinite}
+.big-play svg{width:34px;height:34px;margin-left:5px}
+.big-play:hover{transform:scale(1.07)}
+.player.playing .big-play{opacity:0;transform:scale(.6);pointer-events:none}
+@keyframes ring{70%{box-shadow:0 0 0 22px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.chapters{display:flex;gap:10px;flex-wrap:wrap}
+.chap{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;color:#3b4755;display:flex;align-items:center;gap:8px;transition:all .3s var(--ease)}
+.chap span{font-variant-numeric:tabular-nums;color:#9a8f86;font-size:12.5px}
+.chap:hover{border-color:var(--maroon);color:var(--maroon)}
+.chap.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.chap.on span{color:#f1d9e1}
+.film-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.dl{font-size:14.5px;font-weight:600;color:var(--maroon);display:inline-flex;align-items:center;gap:8px;border-bottom:1.5px solid currentColor;padding-bottom:2px}
+.dl svg{width:16px;height:16px}
+
+/* journey */
+.journey{background:var(--paper);overflow:hidden}
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:20px;padding-top:56px}
+.tl-line{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--line)}
+.tl-line i{position:absolute;inset:0;background:linear-gradient(90deg,var(--gold),var(--maroon));transform-origin:left;transform:scaleX(var(--p,0))}
+.tl-item{position:relative}
+.tl-item::before{content:'';position:absolute;top:-50px;left:0;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--maroon);box-shadow:0 0 0 6px var(--paper);transition:background .4s,transform .4s var(--ease)}
+.tl-item.in::before{background:var(--gold);transform:scale(1.15)}
+.tl-year{font-family:var(--serif);font-size:44px;color:var(--maroon);line-height:1;font-weight:600}
+.tl-item h3{font-size:22px;margin-top:12px}
+.tl-item p{color:var(--muted);margin-top:8px;font-size:15.5px}
+
+/* ribbon */
+.ribbon{margin-top:80px;overflow:hidden;transform:rotate(-2deg);margin-inline:-20px;padding:10px 0}
+.ribbon-track{display:flex;gap:14px;width:max-content;animation:marquee 50s linear infinite}
+.ribbon:hover .ribbon-track{animation-play-state:paused}
+.ribbon img{height:180px;width:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;filter:saturate(.95);transition:transform .5s var(--ease),filter .5s}
+.ribbon img:hover{transform:scale(1.05) rotate(1deg);filter:saturate(1.15)}
+
+/* spotlight on dark section */
+.gallery{overflow:hidden}
+.gallery::before{content:'';position:absolute;inset:0;background:radial-gradient(500px circle at var(--mx,50%) var(--my,30%),rgba(201,154,62,.13),transparent 60%);pointer-events:none}
+
+/* tilt + magnetic */
+[data-tilt]{transform-style:preserve-3d;will-change:transform}
+[data-tilt].tilting{transition:transform .15s linear!important}
+.tilt-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(400px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.28),transparent 45%);opacity:0;transition:opacity .4s;z-index:3;border-radius:inherit}
+[data-tilt]:hover .tilt-glare{opacity:1}
+[data-magnetic]{will-change:transform}
+
+/* parallax */
+[data-speed]{will-change:transform}
+
+@media (max-width:1080px){
+  .film-head{flex-direction:column;align-items:flex-start;gap:16px}
+  .tl{grid-template-columns:1fr;padding-top:0;padding-left:40px;gap:40px}
+  .tl-line{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .tl-line i{transform-origin:top;transform:scaleY(var(--p,0))}
+  .tl-item::before{top:6px;left:-40px}
+}
+@media (max-width:720px){
+  .film{padding:80px 0}
+  .player{border-radius:14px}
+  .big-play{width:70px;height:70px}
+  .big-play svg{width:26px;height:26px}
+  .player-ui{opacity:1;transform:none;padding:12px}
+  .pbtn{width:36px;height:36px}
+  .ribbon img{height:120px}
+  .fabric-hint{display:none}
+  .wave{height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .split .w>span{transform:none!important}
+  .player{transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -387,6 +496,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#about">About</a>
+      <a href="#film">Film</a>
       <a href="#academics">Academics</a>
       <a href="#achievements">Achievements</a>
       <a href="#gallery">School Life</a>
@@ -400,6 +510,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
 
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
   <a href="#about">About</a>
+  <a href="#film">Film</a>
   <a href="#academics">Academics</a>
   <a href="#achievements">Achievements</a>
   <a href="#gallery">School Life</a>
@@ -411,13 +522,14 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
 <main id="main">
 
 <section class="hero" id="home">
+  <canvas class="fabric" aria-hidden="true"></canvas>
   <div class="wrap">
     <div>
       <span class="eyebrow enter d1"><b>Since 2016</b> Nursery to Class X</span>
-      <h1 class="enter d2">Together we are <span class="accent">changing lives<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 80 2, 200 2, 297 8"/></svg></span></h1>
+      <h1 class="split"><span class="w"><span>Together</span></span> <span class="w"><span style="transition-delay:.08s">we</span></span> <span class="w"><span style="transition-delay:.16s">are</span></span> <span class="w"><span class="accent" style="transition-delay:.28s">changing lives<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 80 2, 200 2, 297 8"/></svg></span></span></h1>
       <p class="hero-lead enter d3">Brainbench High School in Shashab Gutta, Mahabubnagar gives children a caring place to learn, from their first day in Nursery to their Class X board examinations.</p>
       <div class="hero-actions enter d4">
-        <a class="btn btn-primary" href="#admissions">Admissions Enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-primary" data-magnetic href="#admissions">Admissions Enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-ghost" href="#about">About the School</a>
       </div>
       <div class="hero-meta enter d5">
@@ -427,13 +539,15 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
       </div>
     </div>
     <div class="collage enter d3" aria-hidden="true">
-      <figure class="c1"><img src="images/celebration.webp" alt=""></figure>
+      <figure class="c1"><div class="slide on" data-cap="Annual celebration"><img src="images/celebration.webp" alt="" style="object-position:center 30%"></div><div class="slide" data-cap="Our campus"><img src="images/campus.webp" alt="" style="object-position:center 45%" loading="lazy"></div><div class="slide" data-cap="Our Chairman"><img src="images/chairman.webp" alt="" style="object-position:center 15%" loading="lazy"></div><div class="slide" data-cap="Story time"><img src="images/storytime.webp" alt="" style="object-position:center" loading="lazy"></div><div class="slide" data-cap="Recognition day"><img src="images/recognition.webp" alt="" style="object-position:center 20%" loading="lazy"></div><div class="slide" data-cap="Computer lessons"><img src="images/computer-class.webp" alt="" style="object-position:center" loading="lazy"></div><div class="slide" data-cap="SSC toppers 2024–25"><img src="images/toppers-2024-25.webp" alt="" style="object-position:center 10%" loading="lazy"></div><span class="slide-cap">Annual celebration</span><span class="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></figure>
       <figure class="c2 float"><img src="images/storytime.webp" alt=""></figure>
       <figure class="c3 float"><img src="images/computer-class.webp" alt=""></figure>
       <div class="badge"><img src="images/crest.png" alt=""><div><strong>Brainbench</strong><span>Est. 2016</span></div></div>
     </div>
   </div>
   <a class="scroll-cue" href="#stats" aria-label="Scroll down"></a>
+  <div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path fill="#6e1d38" d="M0 38 C 240 66, 480 8, 720 36 S 1200 64, 1440 30 V 70 H 0 Z"/></svg></div>
+  <span class="fabric-hint" aria-hidden="true"><i></i>Move your cursor or tap the background</span>
 </section>
 
 <section class="stats" id="stats" aria-label="School at a glance">
@@ -445,11 +559,46 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
   </div>
 </section>
 
+
+<section class="film" id="film">
+  <div class="wrap film-grid">
+    <div class="film-head">
+      <div>
+        <span class="kicker reveal">Watch</span>
+        <h2 class="h2 reveal" style="--i:1">Brainbench in thirty seconds</h2>
+      </div>
+      <p class="lead reveal" style="--i:2">A short film of our campus, our Chairman, our classrooms and our proudest moments.</p>
+    </div>
+    <div class="player paused reveal zoom" style="--i:2">
+      <video playsinline muted preload="metadata" poster="media/film-poster.webp" aria-label="Short film about Brainbench High School">
+        <source src="media/brainbench-film.mp4" type="video/mp4">
+      </video>
+      <button class="big-play" aria-label="Play film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="player-ui">
+        <button class="pbtn p-toggle" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <div class="ptrack" role="slider" aria-label="Film progress" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <button class="pbtn p-full" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+    <div class="film-foot">
+      <div class="chapters">
+        <button class="chap" data-t="2.7">Campus <span>0:03</span></button>
+        <button class="chap" data-t="5.6">Chairman <span>0:06</span></button>
+        <button class="chap" data-t="8.5">Classrooms <span>0:09</span></button>
+        <button class="chap" data-t="13.9">Celebrations <span>0:14</span></button>
+        <button class="chap" data-t="16.8">Achievers <span>0:17</span></button>
+        <button class="chap" data-t="24.9">Admissions <span>0:25</span></button>
+      </div>
+      <a class="dl" href="media/brainbench-film.mp4" download="Brainbench-High-School.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download to share on WhatsApp</a>
+    </div>
+  </div>
+</section>
+
 <section class="about pad" id="about">
   <div class="wrap">
     <div class="about-media reveal left">
       <div class="main wipe"><img src="images/campus.webp" alt="Brainbench High School building in Shashab Gutta, Mahabubnagar" loading="lazy"></div>
-      <div class="inset reveal zoom" style="--i:3"><img src="images/campus-gate.webp" alt="School entrance and gate" loading="lazy"></div>
+      <div class="inset reveal zoom" style="--i:3"><div data-speed="-0.06" style="height:100%"><img src="images/campus-gate.webp" alt="School entrance and gate" loading="lazy"></div></div>
       <div class="since reveal" style="--i:4"><strong>2016</strong><span>Established</span></div>
     </div>
     <div class="about-copy">
@@ -490,6 +639,20 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
   </div>
 </section>
 
+
+<section class="journey pad" id="journey">
+  <div class="wrap">
+    <span class="kicker reveal">Our Journey</span>
+    <h2 class="h2 reveal" style="--i:1">Ten years of changing lives</h2>
+    <div class="tl">
+      <div class="tl-line"><i></i></div>
+      <div class="tl-item reveal" style="--i:0"><div class="tl-year">2016</div><h3>The school opens</h3><p>Brainbench begins in Shashab Gutta, Mahabubnagar, with a promise to give local children a caring, disciplined place to learn.</p></div>
+      <div class="tl-item reveal" style="--i:1"><div class="tl-year">2024–25</div><h3>Record SSC results</h3><p>Ahmedi Umaima Imtiyaz tops the batch with 563 out of 600, followed by Mubasshira Aymen (562) and Umme Aiman (553).</p></div>
+      <div class="tl-item reveal" style="--i:2"><div class="tl-year">2026</div><h3>A decade of Brainbench</h3><p>Ten years on, the school celebrates 100% SSC results and more than ten students scoring above 500.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="academics pad" id="academics">
   <div class="wrap">
     <div class="head-row">
@@ -500,7 +663,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
       <p class="lead reveal" style="--i:2">Children grow with us through every stage, with the same caring teachers and a clear path to the SSC board examinations.</p>
     </div>
     <div class="stages">
-      <article class="stage reveal" style="--i:0">
+      <article class="stage reveal" data-tilt style="--i:0">
         <div class="stage-img"><img src="images/storytime.webp" alt="Young pupils watching a story lesson on a classroom screen" loading="lazy"><span class="stage-tag">Nursery – UKG</span></div>
         <div class="stage-body">
           <h3>Early Years</h3>
@@ -508,7 +671,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
           <ul><li>Story-based and visual lessons</li><li>Early reading, writing and numbers</li><li>Confidence, manners and friendship</li></ul>
         </div>
       </article>
-      <article class="stage reveal" style="--i:1">
+      <article class="stage reveal" data-tilt style="--i:1">
         <div class="stage-img"><img src="images/computer-class.webp" alt="Primary pupils in a computer lesson" loading="lazy"><span class="stage-tag">Class I – V</span></div>
         <div class="stage-body">
           <h3>Primary School</h3>
@@ -516,7 +679,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
           <ul><li>Technology-supported classrooms</li><li>Regular assessment and feedback</li><li>Activities and celebrations</li></ul>
         </div>
       </article>
-      <article class="stage reveal" style="--i:2">
+      <article class="stage reveal" data-tilt style="--i:2">
         <div class="stage-img"><img src="images/recognition.webp" alt="Students receiving recognition at a school ceremony" loading="lazy" style="object-position:center 20%"><span class="stage-tag">Class VI – X</span></div>
         <div class="stage-body">
           <h3>High School</h3>
@@ -541,7 +704,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
       </div>
       <p class="achieve-note reveal" style="--i:6">100% results in SSC, with more than 10 students scoring above 500.</p>
     </div>
-    <button class="poster reveal zoom" style="--i:2" data-lightbox="images/toppers-2024-25.webp" data-caption="Our SSC achievers, batch 2024–25" aria-label="View achievers poster larger">
+    <button class="poster reveal zoom" data-tilt style="--i:2" data-lightbox="images/toppers-2024-25.webp" data-caption="Our SSC achievers, batch 2024–25" aria-label="View achievers poster larger">
       <img src="images/toppers-2024-25.webp" alt="Poster celebrating Brainbench SSC toppers of batch 2024–25" loading="lazy">
     </button>
   </div>
@@ -564,6 +727,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
       <button class="tile reveal" style="--i:4" data-lightbox="images/recognition.webp" data-caption="Recognition ceremony"><img src="images/recognition.webp" alt="Students receiving awards" loading="lazy" style="object-position:center 20%"><span>Recognition day</span></button>
     </div>
   </div>
+  <div class="ribbon" aria-hidden="true"><div class="ribbon-track"><img src="images/celebration.webp" alt="" loading="lazy"><img src="images/storytime.webp" alt="" loading="lazy"><img src="images/campus.webp" alt="" loading="lazy"><img src="images/computer-class.webp" alt="" loading="lazy"><img src="images/recognition.webp" alt="" loading="lazy"><img src="images/chairman.webp" alt="" loading="lazy"><img src="images/toppers-2024-25.webp" alt="" loading="lazy"><img src="images/campus-gate.webp" alt="" loading="lazy"><img src="images/celebration.webp" alt="" loading="lazy"><img src="images/storytime.webp" alt="" loading="lazy"><img src="images/campus.webp" alt="" loading="lazy"><img src="images/computer-class.webp" alt="" loading="lazy"><img src="images/recognition.webp" alt="" loading="lazy"><img src="images/chairman.webp" alt="" loading="lazy"><img src="images/toppers-2024-25.webp" alt="" loading="lazy"><img src="images/campus-gate.webp" alt="" loading="lazy"></div></div>
 </section>
 
 <section class="admissions" id="admissions">
@@ -579,7 +743,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
         </div>
       </div>
       <div class="adm-actions">
-        <a class="btn btn-gold" href="tel:+917799779913">Call +91 77997 79913</a>
+        <a class="btn btn-gold" data-magnetic href="tel:+917799779913">Call +91 77997 79913</a>
         <a class="btn btn-line" href="#contact">Find the School</a>
       </div>
     </div>
@@ -614,7 +778,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
     </div>
     <div>
       <h3>School</h3>
-      <ul><li><a href="#about">About</a></li><li><a href="#chairman">Chairman's Message</a></li><li><a href="#academics">Academics</a></li><li><a href="#achievements">Achievements</a></li></ul>
+      <ul><li><a href="#about">About</a></li><li><a href="#chairman">Chairman's Message</a></li><li><a href="#journey">Our Journey</a></li><li><a href="#film">Watch the Film</a></li><li><a href="#academics">Academics</a></li><li><a href="#achievements">Achievements</a></li></ul>
     </div>
     <div>
       <h3>Families</h3>
@@ -749,6 +913,194 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
   let sx = 0;
   lb.addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
   lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); });
+})();
+</script>
+<script>
+/* ===== v2 interactions ===== */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer:fine)').matches;
+
+  /* --- space-time fabric --- */
+  const hero = document.querySelector('.hero'), cv = document.querySelector('.fabric');
+  if (cv && cv.getContext) {
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, gap = 34, run = true, last = performance.now();
+    const m = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false, lastMove: 0 };
+    const ripples = [];
+    const size = () => {
+      const r = hero.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gap = W < 720 ? 28 : 34; cols = Math.ceil(W / gap) + 2; rows = Math.ceil(H / gap) + 2;
+    };
+    size(); addEventListener('resize', size);
+    const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    hero.addEventListener('pointermove', e => { [m.tx, m.ty] = local(e); m.active = true; m.lastMove = performance.now(); if (m.x < -999) { m.x = m.tx; m.y = m.ty; } });
+    hero.addEventListener('pointerleave', () => { m.active = false; });
+    hero.addEventListener('pointerdown', e => {
+      if (e.target.closest('a,button')) return;
+      const [x, y] = local(e); ripples.push({ x, y, t: performance.now() });
+      if (ripples.length > 6) ripples.shift();
+    });
+    new IntersectionObserver(([en]) => { run = en.isIntersecting; if (run) requestAnimationFrame(draw); }).observe(hero);
+    const pts = new Float32Array(2);
+    const disp = (x0, y0, now) => {
+      let x = x0, y = y0;
+      // gravity well toward pointer
+      const dx = m.x - x0, dy = m.y - y0, d2 = dx * dx + dy * dy, R = 170;
+      const g = Math.exp(-d2 / (2 * R * R)) * .42;
+      x += dx * g; y += dy * g;
+      // ripples
+      for (const r of ripples) {
+        const age = (now - r.t) / 1000, rad = age * 420, rx = x0 - r.x, ry = y0 - r.y, d = Math.hypot(rx, ry) || 1;
+        const k = Math.exp(-((d - rad) ** 2) / 1800) * Math.max(0, 1 - age / 2.2) * 16 * Math.sin((d - rad) / 14);
+        x += rx / d * k; y += ry / d * k;
+      }
+      // idle breathing
+      y += Math.sin(x0 * .012 + now * .0009) * 2.2 + Math.cos(y0 * .015 + now * .0007) * 1.6;
+      pts[0] = x; pts[1] = y; return pts;
+    };
+    function draw(now) {
+      if (!run) return;
+      if (!reduce) requestAnimationFrame(draw);
+      // auto-wander when idle (keeps it alive on phones)
+      if (!m.active || now - m.lastMove > 4000) {
+        const t = now / 1000;
+        m.tx = W * (.68 + .2 * Math.sin(t * .35)); m.ty = H * (.5 + .28 * Math.sin(t * .52 + 1));
+      }
+      if (m.x < -999) { m.x = m.tx; m.y = m.ty; }
+      m.x += (m.tx - m.x) * .08; m.y += (m.ty - m.y) * .08;
+      while (ripples.length && now - ripples[0].t > 2400) ripples.shift();
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,29,56,.09)';
+      ctx.beginPath();
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) { const p = disp(i * gap - gap / 2, j * gap - gap / 2, now); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+      }
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) { const p = disp(i * gap - gap / 2, j * gap - gap / 2, now); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+      }
+      ctx.stroke();
+      // glowing nodes near the well
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const x0 = i * gap - gap / 2, y0 = j * gap - gap / 2, d = Math.hypot(m.x - x0, m.y - y0);
+        if (d > 230) continue;
+        const p = disp(x0, y0, now), a = (1 - d / 230) ** 2;
+        ctx.fillStyle = `rgba(201,154,62,${a * .9})`;
+        ctx.beginPath(); ctx.arc(p[0], p[1], 1.2 + a * 2.2, 0, 6.283); ctx.fill();
+      }
+      // ripple rings
+      for (const r of ripples) {
+        const age = (now - r.t) / 1000;
+        ctx.strokeStyle = `rgba(201,154,62,${Math.max(0, .45 - age * .2)})`;
+        ctx.beginPath(); ctx.arc(r.x, r.y, age * 420, 0, 6.283); ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  /* --- hero slideshow --- */
+  const c1 = document.querySelector('.c1');
+  if (c1) {
+    const sl = [...c1.querySelectorAll('.slide')], dots = [...c1.querySelectorAll('.dots b')], cap = c1.querySelector('.slide-cap');
+    let k = 0; dots[0].classList.add('on');
+    const go = n => {
+      sl[k].classList.remove('on'); dots[k].classList.remove('on');
+      k = (n + sl.length) % sl.length;
+      sl[k].classList.add('on'); dots[k].classList.add('on');
+      cap.style.opacity = 0; setTimeout(() => { cap.textContent = sl[k].dataset.cap; cap.style.opacity = 1; }, 350);
+    };
+    if (!reduce) setInterval(() => { if (!document.hidden) go(k + 1); }, 3800);
+  }
+
+  /* --- film player --- */
+  const pl = document.querySelector('.player');
+  if (pl) {
+    const v = pl.querySelector('video'), tog = pl.querySelector('.p-toggle'), big = pl.querySelector('.big-play');
+    const track = pl.querySelector('.ptrack'), fill = track.querySelector('i'), chaps = [...document.querySelectorAll('.chap')];
+    const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+    const pauseIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+    let userPaused = false;
+    const sync = () => {
+      const on = !v.paused; pl.classList.toggle('playing', on); pl.classList.toggle('paused', !on);
+      tog.innerHTML = on ? pauseIcon : playIcon; tog.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    };
+    const toggle = () => { if (v.paused) { userPaused = false; v.play(); } else { userPaused = true; v.pause(); } };
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
+    big.addEventListener('click', toggle); tog.addEventListener('click', toggle); v.addEventListener('click', toggle);
+    v.addEventListener('ended', () => { v.currentTime = 0; v.play(); });
+    v.addEventListener('loadedmetadata', () => {
+      chaps.forEach(c => { const b = document.createElement('b'); b.style.left = (c.dataset.t / v.duration * 100) + '%'; track.appendChild(b); });
+    });
+    v.addEventListener('timeupdate', () => {
+      const p = v.duration ? v.currentTime / v.duration : 0; fill.style.width = p * 100 + '%'; track.setAttribute('aria-valuenow', Math.round(p * 100));
+      let cur = -1; chaps.forEach((c, i) => { if (v.currentTime >= +c.dataset.t) cur = i; });
+      chaps.forEach((c, i) => c.classList.toggle('on', i === cur));
+    });
+    const seek = e => { const r = track.getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * v.duration; };
+    track.addEventListener('click', seek);
+    track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') v.currentTime += 3; if (e.key === 'ArrowLeft') v.currentTime -= 3; });
+    chaps.forEach(c => c.addEventListener('click', () => { v.currentTime = +c.dataset.t; userPaused = false; v.play(); }));
+    pl.querySelector('.p-full').addEventListener('click', () => {
+      const el = v.requestFullscreen ? pl : v;
+      if (document.fullscreenElement) document.exitFullscreen(); else if (pl.requestFullscreen) pl.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+    // autoplay (muted) when in view, pause when out
+    if (!reduce) new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !userPaused) v.play().catch(() => {}); else if (!en.isIntersecting) v.pause();
+    }, { threshold: .5 }).observe(pl);
+  }
+
+  /* --- scroll-linked: player tilt, timeline line, parallax --- */
+  const tlLine = document.querySelector('.tl-line'), tl = document.querySelector('.tl');
+  const par = [...document.querySelectorAll('[data-speed]')];
+  let tick = false;
+  const onScroll = () => {
+    tick = false; const vh = innerHeight;
+    if (pl && !reduce) {
+      const r = pl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh - r.top) / (vh * .8)));
+      pl.style.setProperty('--rx', (8 * (1 - p)).toFixed(2) + 'deg'); pl.style.setProperty('--ps', (.94 + .06 * p).toFixed(3));
+    }
+    if (tl) {
+      const r = tl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh * .8 - r.top) / (r.height + vh * .2)));
+      tlLine.style.setProperty('--p', p.toFixed(3));
+    }
+    if (!reduce) par.forEach(el => { const r = el.getBoundingClientRect(); el.style.transform = `translateY(${((r.top + r.height / 2) - vh / 2) * +el.dataset.speed}px)`; });
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  if (reduce || !fine) return;
+
+  /* --- 3D tilt with glare --- */
+  document.querySelectorAll('[data-tilt]').forEach(el => {
+    const g = document.createElement('span'); g.className = 'tilt-glare'; el.appendChild(g);
+    el.addEventListener('pointermove', e => {
+      if (!el.classList.contains('in')) return;
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.classList.add('tilting');
+      el.style.transform = `perspective(900px) rotateY(${(x - .5) * 10}deg) rotateX(${(.5 - y) * 10}deg) translateY(-6px)`;
+      el.style.setProperty('--gx', x * 100 + '%'); el.style.setProperty('--gy', y * 100 + '%');
+    });
+    el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.transform = ''; });
+  });
+
+  /* --- magnetic buttons --- */
+  document.querySelectorAll('[data-magnetic]').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+
+  /* --- spotlight on gallery --- */
+  const gal = document.querySelector('.gallery');
+  gal && gal.addEventListener('pointermove', e => {
+    const r = gal.getBoundingClientRect();
+    gal.style.setProperty('--mx', e.clientX - r.left + 'px'); gal.style.setProperty('--my', e.clientY - r.top + 'px');
+  });
 })();
 </script>
 </body>
