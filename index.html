@@ -532,9 +532,90 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
 .adm-card .h2{color:#fff}
 .to-top.away{opacity:0!important;pointer-events:none!important}
 @media (max-width:1080px){.adm-card{grid-template-columns:1fr}}
+
+/* ===== v5: lighting, vfx, new parts ===== */
+/* curtain intro */
+.curtain{position:fixed;inset:0;z-index:149;display:flex;pointer-events:none}
+.curtain i{flex:1;background:var(--maroon-2);transform-origin:top;transition:transform .9s var(--ease)}
+.curtain i:nth-child(2){transition-delay:.06s}.curtain i:nth-child(3){transition-delay:.12s}.curtain i:nth-child(4){transition-delay:.18s}.curtain i:nth-child(5){transition-delay:.24s}
+.loaded .curtain i{transform:scaleY(0)}
+.loader{background:transparent}
+.loaded .loader{transition-delay:0s}
+/* hero lighting */
+.hero-light{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(520px circle at var(--lx,70%) var(--ly,40%),rgba(255,236,200,.55),transparent 60%);mix-blend-mode:soft-light;transition:background .1s}
+.rays{position:absolute;top:-30%;right:-10%;width:80%;height:160%;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 200deg at 85% 0%,rgba(255,226,170,.0) 0deg,rgba(255,226,170,.22) 3deg,rgba(255,226,170,0) 7deg,rgba(255,226,170,0) 14deg);-webkit-mask-image:radial-gradient(ellipse at 85% 0%,#000 10%,transparent 65%);mask-image:radial-gradient(ellipse at 85% 0%,#000 10%,transparent 65%);animation:rays 18s ease-in-out infinite alternate;filter:blur(2px);opacity:var(--rayo,.8)}
+@keyframes rays{to{transform:rotate(6deg) translateX(-3%)}}
+.hero h1 .accent{background:linear-gradient(110deg,var(--maroon) 40%,#c4577a 50%,var(--maroon) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 5s 2.5s ease-in-out infinite}
+@keyframes shine{0%{background-position:100% 0}40%,100%{background-position:-50% 0}}
+/* light-aware borders */
+.glow{position:relative}
+.glow::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:radial-gradient(260px circle at var(--gx,-200px) var(--gy,-200px),var(--gold),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .35s;z-index:4}
+.glow:hover::after{opacity:1}
+/* tile light sweep */
+.tile::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .9s var(--ease);pointer-events:none}
+.tile:hover::before{transform:translateX(120%)}
+.stats::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 7s ease-in-out infinite}
+@keyframes sweep{60%,100%{transform:translateX(100%)}}
+/* ambilight */
+.player-wrap{position:relative}
+.ambient{position:absolute;inset:6% 4%;border-radius:40px;filter:blur(60px);opacity:.75;z-index:-1;background:var(--amb,rgba(110,29,56,.5));transition:background 1.2s linear}
+/* ticker */
+.ticker{background:linear-gradient(90deg,var(--maroon-2),var(--maroon));color:#fbe9ef;font-size:13.5px;overflow:hidden;white-space:nowrap}
+.ticker-track{display:inline-flex;gap:48px;padding:9px 0;animation:marquee 38s linear infinite}
+.ticker b{color:var(--gold-soft);font-weight:600}
+.ticker span::before{content:'✦';color:var(--gold);margin-right:12px}
+/* side dots */
+.dots-nav{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:12px;opacity:0;transition:opacity .4s}
+.dots-nav.show{opacity:1}
+.dots-nav a{position:relative;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--maroon);background:transparent;transition:background .3s,transform .3s var(--ease)}
+.dots-nav a.on{background:var(--maroon);transform:scale(1.3)}
+.dots-nav a span{position:absolute;right:20px;top:50%;transform:translate(6px,-50%);white-space:nowrap;font-size:12.5px;font-weight:600;background:var(--navy);color:#fff;padding:4px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--ease)}
+.dots-nav a:hover span{opacity:1;transform:translate(0,-50%)}
+.dots-nav.dark a{border-color:#fff}.dots-nav.dark a.on{background:#fff}
+/* faq */
+.faq{background:var(--white)}
+.faq .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:start}
+.qa{border-bottom:1px solid var(--line)}
+.qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;background:none;border:0;text-align:left;font-family:var(--serif);font-size:20px;color:var(--navy);font-weight:600}
+.qa button i{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--maroon-soft);position:relative;transition:background .3s,transform .4s var(--ease)}
+.qa button i::before,.qa button i::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--maroon);transition:transform .4s var(--ease),background .3s}
+.qa button i::after{transform:rotate(90deg)}
+.qa.open button i{background:var(--maroon);transform:rotate(180deg)}
+.qa.open button i::before,.qa.open button i::after{background:#fff}
+.qa.open button i::after{transform:rotate(0)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{color:var(--muted);padding:0 50px 22px 0}
+/* mobile action bar */
+.mbar{display:none}
+@media (max-width:720px){
+  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:12px;right:12px;bottom:12px;z-index:85;transform:translateY(130%);transition:transform .5s var(--ease)}
+  .mbar.show{transform:none}
+  .mbar a{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:14px;font-weight:600;font-size:15px;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+  .mbar a:first-child{background:var(--navy);color:#fff}.mbar a:last-child{background:#1f9d55;color:#fff}
+  .mbar svg{width:18px;height:18px}
+  .to-top{bottom:84px}
+  .footer .bottom{padding-bottom:86px}
+  .faq .wrap{grid-template-columns:1fr;gap:30px}
+  .qa button{font-size:18px}
+  .qa .ans p{padding-right:0}
+}
+/* ripple + sound toggle */
+.btn,.chap,.pbtn{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .7s var(--ease) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.sfx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;flex-shrink:0;transition:background .3s,color .3s}
+.sfx svg{width:18px;height:18px}
+.sfx.on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.enq-note{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:#e9d3db;margin:0!important}
+.enq-note svg{width:15px;height:15px;flex-shrink:0;margin-top:2px}
+@media (max-width:1080px){.dots-nav{display:none}}
+@media (prefers-reduced-motion:reduce){.curtain{display:none}.rays,.stats::after,.ticker-track{animation:none!important}.hero h1 .accent{animation:none}}
 </style>
 </head>
 <body>
+<div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="loader" aria-hidden="true"><img src="images/crest.png" alt=""></div>
 <div class="progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -546,6 +627,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
   </div>
 </div>
 
+<div class="ticker" aria-label="School highlights"><div class="ticker-track"><span><b>100%</b> SSC results</span><span>Top SSC score 2024–25: <b>563 / 600</b></span><span>Celebrating <b>10 years</b> of Brainbench</span><span>Admissions enquiries welcome, <b>Nursery to Class X</b></span><span><b>100%</b> SSC results</span><span>Top SSC score 2024–25: <b>563 / 600</b></span><span>Celebrating <b>10 years</b> of Brainbench</span><span>Admissions enquiries welcome, <b>Nursery to Class X</b></span></div></div>
 <header class="header" id="top">
   <div class="wrap">
     <a class="brand" href="#home" aria-label="Brainbench High School, home">
@@ -561,6 +643,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
       <a href="#admissions">Admissions</a>
       <a href="#contact">Contact</a>
     </nav>
+    <button class="sfx" aria-label="Turn interface sounds on" aria-pressed="false" title="Interface sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
     <a class="btn btn-primary" href="tel:+917799779913">Call the Office</a>
     <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span><span></span></button>
   </div>
@@ -581,6 +664,8 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
 
 <section class="hero" id="home">
   <canvas class="fabric" aria-hidden="true"></canvas>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="hero-light" aria-hidden="true"></div>
   <div class="wrap">
     <div>
       <span class="eyebrow enter d1"><b>Since 2016</b> Nursery to Class X</span>
@@ -627,7 +712,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
       </div>
       <p class="lead reveal" style="--i:2">A short film of our campus, our Chairman, our classrooms and our proudest moments, with an original soundtrack.</p>
     </div>
-    <div class="player paused reveal zoom" style="--i:2">
+    <div class="player-wrap"><div class="ambient" aria-hidden="true"></div><div class="player paused reveal zoom" style="--i:2">
       <video playsinline muted preload="metadata" poster="media/film-poster.webp" aria-label="Short film about Brainbench High School">
         <source src="media/brainbench-film.mp4" type="video/mp4">
       </video>
@@ -639,7 +724,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
         <button class="pbtn p-mute" aria-label="Unmute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg></button>
         <button class="pbtn p-full" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
-    </div>
+    </div></div>
     <div class="film-foot">
       <div class="chapters">
         <button class="chap" data-t="2.7">Campus <span>0:03</span></button>
@@ -667,10 +752,10 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
       <p class="lead reveal" style="--i:2">Since 2016, Brainbench High School has served families in Shashab Gutta and across Mahabubnagar, teaching children from Nursery through Class X.</p>
       <p class="reveal" style="--i:3">Our teachers combine steady classroom teaching with activities, celebrations and technology-supported lessons. We know our students by name, keep parents closely involved, and prepare every child for the SSC board examinations with care and discipline.</p>
       <div class="pillars">
-        <div class="pillar reveal" style="--i:4"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/></svg></i><div><strong>Strong results</strong><span>100% SSC results and consistent top scorers</span></div></div>
-        <div class="pillar reveal" style="--i:5"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></i><div><strong>Digital classrooms</strong><span>Screens and computers used in everyday lessons</span></div></div>
-        <div class="pillar reveal" style="--i:6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i><div><strong>Values first</strong><span>Kindness, integrity, discipline and respect</span></div></div>
-        <div class="pillar reveal" style="--i:7"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15 14.6c2.6-.3 5 1.4 5.5 4.4"/></svg></i><div><strong>Parents as partners</strong><span>Teachers, parents and students working together</span></div></div>
+        <div class="pillar glow reveal" style="--i:4"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/></svg></i><div><strong>Strong results</strong><span>100% SSC results and consistent top scorers</span></div></div>
+        <div class="pillar glow reveal" style="--i:5"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></i><div><strong>Digital classrooms</strong><span>Screens and computers used in everyday lessons</span></div></div>
+        <div class="pillar glow reveal" style="--i:6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i><div><strong>Values first</strong><span>Kindness, integrity, discipline and respect</span></div></div>
+        <div class="pillar glow reveal" style="--i:7"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15 14.6c2.6-.3 5 1.4 5.5 4.4"/></svg></i><div><strong>Parents as partners</strong><span>Teachers, parents and students working together</span></div></div>
       </div>
     </div>
   </div>
@@ -723,7 +808,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
       <p class="lead reveal" style="--i:2">Children grow with us through every stage, with the same caring teachers and a clear path to the SSC board examinations.</p>
     </div>
     <div class="stages">
-      <article class="stage reveal" data-tilt style="--i:0">
+      <article class="stage glow reveal" data-tilt style="--i:0">
         <div class="stage-img"><img src="images/storytime.webp" alt="Young pupils watching a story lesson on a classroom screen" loading="lazy"><span class="stage-tag">Nursery – UKG</span></div>
         <div class="stage-body">
           <h3>Early Years</h3>
@@ -731,7 +816,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
           <ul><li>Story-based and visual lessons</li><li>Early reading, writing and numbers</li><li>Confidence, manners and friendship</li></ul>
         </div>
       </article>
-      <article class="stage reveal" data-tilt style="--i:1">
+      <article class="stage glow reveal" data-tilt style="--i:1">
         <div class="stage-img"><img src="images/computer-class.webp" alt="Primary pupils in a computer lesson" loading="lazy"><span class="stage-tag">Class I – V</span></div>
         <div class="stage-body">
           <h3>Primary School</h3>
@@ -739,7 +824,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
           <ul><li>Technology-supported classrooms</li><li>Regular assessment and feedback</li><li>Activities and celebrations</li></ul>
         </div>
       </article>
-      <article class="stage reveal" data-tilt style="--i:2">
+      <article class="stage glow reveal" data-tilt style="--i:2">
         <div class="stage-img"><img src="images/recognition.webp" alt="Students receiving recognition at a school ceremony" loading="lazy" style="object-position:center 20%"><span class="stage-tag">Class VI – X</span></div>
         <div class="stage-body">
           <h3>High School</h3>
@@ -758,9 +843,9 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
       <h2 class="h2 reveal" style="--i:1">Proud of our SSC batch of 2024–25</h2>
       <p class="lead reveal" style="--i:2">Our students continue to achieve outstanding results in the SSC board examinations.</p>
       <div class="toppers">
-        <div class="topper reveal right" style="--i:3"><span class="rank">1st</span><div><strong>Ahmedi Umaima Imtiyaz</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="563">563</span><small>out of 600</small></div></div>
-        <div class="topper reveal right" style="--i:4"><span class="rank">2nd</span><div><strong>Mubasshira Aymen</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="562">562</span><small>out of 600</small></div></div>
-        <div class="topper reveal right" style="--i:5"><span class="rank">3rd</span><div><strong>Umme Aiman</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="553">553</span><small>out of 600</small></div></div>
+        <div class="topper glow reveal right" style="--i:3"><span class="rank">1st</span><div><strong>Ahmedi Umaima Imtiyaz</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="563">563</span><small>out of 600</small></div></div>
+        <div class="topper glow reveal right" style="--i:4"><span class="rank">2nd</span><div><strong>Mubasshira Aymen</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="562">562</span><small>out of 600</small></div></div>
+        <div class="topper glow reveal right" style="--i:5"><span class="rank">3rd</span><div><strong>Umme Aiman</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="553">553</span><small>out of 600</small></div></div>
       </div>
       <p class="achieve-note reveal" style="--i:6">100% results in SSC, with more than 10 students scoring above 500.</p>
     </div>
@@ -808,9 +893,21 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
         <label><span>Class for admission</span><select name="cls" required><option value="">Select a class</option><option>Nursery</option><option>LKG</option><option>UKG</option><option>Class I</option><option>Class II</option><option>Class III</option><option>Class IV</option><option>Class V</option><option>Class VI</option><option>Class VII</option><option>Class VIII</option><option>Class IX</option><option>Class X</option></select></label>
         <label><span>Message (optional)</span><input name="msg" placeholder="Any questions?"></label>
         <button class="btn btn-gold" data-magnetic type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>Send on WhatsApp</button>
+        <p class="enq-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private: nothing is stored on this website. Your message opens in WhatsApp and is sent only when you press send.</p>
         <p class="enq-alt">Or call <a href="tel:+917799779913">+91 77997 79913</a></p>
       </form>
     </div>
+  </div>
+</section>
+
+<section class="faq pad" id="faq">
+  <div class="wrap">
+    <div>
+      <span class="kicker reveal">Questions</span>
+      <h2 class="h2 reveal" style="--i:1">Answers for parents</h2>
+      <p class="lead reveal" style="--i:2">The questions families ask us most often. For anything else, the school office is happy to help.</p>
+    </div>
+    <div><div class="qa reveal" style="--i:0"><button aria-expanded="false">Which classes does Brainbench offer?<i aria-hidden="true"></i></button><div class="ans"><div><p>We teach from Nursery through Class X, so children can stay with us from their very first school year to their SSC board examinations.</p></div></div></div><div class="qa reveal" style="--i:1"><button aria-expanded="false">How do I apply for admission?<i aria-hidden="true"></i></button><div class="ans"><div><p>Call the school office on +91 77997 79913, send an enquiry on WhatsApp using the form above, or visit the campus in Shashab Gutta during school hours. Our team will explain seat availability and the documents you need.</p></div></div></div><div class="qa reveal" style="--i:2"><button aria-expanded="false">What are the fees?<i aria-hidden="true"></i></button><div class="ans"><div><p>Fees depend on the class. Please call or message the school office for the current fee details.</p></div></div></div><div class="qa reveal" style="--i:3"><button aria-expanded="false">How have students done in the SSC exams?<i aria-hidden="true"></i></button><div class="ans"><div><p>Our students have achieved 100% results in SSC, with more than ten scoring above 500. In 2024–25 the top score was 563 out of 600.</p></div></div></div><div class="qa reveal" style="--i:4"><button aria-expanded="false">Can we visit the school before deciding?<i aria-hidden="true"></i></button><div class="ans"><div><p>Yes. Families are welcome to visit during school hours. Calling ahead helps us make sure someone is free to show you around.</p></div></div></div><div class="qa reveal" style="--i:5"><button aria-expanded="false">Where is the school?<i aria-hidden="true"></i></button><div class="ans"><div><p>Brainbench High School is in Shashab Gutta, Mahabubnagar, Telangana. Use the map below for directions.</p></div></div></div></div>
   </div>
 </section>
 
@@ -821,8 +918,8 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
       <h2 class="h2 reveal" style="--i:1">Visit or call us</h2>
       <p class="lead reveal" style="--i:2">For admissions, school visits or any other enquiry, please call the school office or drop by the campus.</p>
       <div class="info">
-        <a class="reveal" style="--i:3" href="tel:+917799779913"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><div><small>Phone</small><strong>+91 77997 79913</strong></div></a>
-        <a class="reveal" style="--i:4" href="https://www.google.com/maps/search/?api=1&amp;query=Brainbench+High+School+Shashab+Gutta+Mahabubnagar" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><small>Address · Get directions</small><strong>Shashab Gutta, Mahabubnagar, Telangana</strong></div></a>
+        <a class="glow reveal" style="--i:3" href="tel:+917799779913"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><div><small>Phone</small><strong>+91 77997 79913</strong></div></a>
+        <a class="glow reveal" style="--i:4" href="https://www.google.com/maps/search/?api=1&amp;query=Brainbench+High+School+Shashab+Gutta+Mahabubnagar" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><small>Address · Get directions</small><strong>Shashab Gutta, Mahabubnagar, Telangana</strong></div></a>
         <div class="item reveal" style="--i:5"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/></svg></i><div><small>Classes</small><strong>Nursery to Class X</strong></div></div>
       </div>
     </div>
@@ -846,7 +943,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
     </div>
     <div>
       <h3>Families</h3>
-      <ul><li><a href="#admissions">Admissions</a></li><li><a href="#gallery">School Life</a></li><li><a href="#contact">Contact</a></li></ul>
+      <ul><li><a href="#admissions">Admissions</a></li><li><a href="#gallery">School Life</a></li><li><a href="#faq">Questions</a></li><li><a href="#contact">Contact</a></li></ul>
     </div>
     <div>
       <h3>Contact</h3>
@@ -860,6 +957,8 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
   </div>
 </footer>
 
+<nav class="dots-nav" aria-label="Section navigation"><a href="#home" aria-label="Home"><span>Home</span></a><a href="#film" aria-label="Film"><span>Film</span></a><a href="#about" aria-label="About"><span>About</span></a><a href="#chairman" aria-label="Chairman"><span>Chairman</span></a><a href="#journey" aria-label="Journey"><span>Journey</span></a><a href="#academics" aria-label="Academics"><span>Academics</span></a><a href="#achievements" aria-label="Achievements"><span>Achievements</span></a><a href="#gallery" aria-label="School life"><span>School life</span></a><a href="#admissions" aria-label="Admissions"><span>Admissions</span></a><a href="#faq" aria-label="Questions"><span>Questions</span></a><a href="#contact" aria-label="Contact"><span>Contact</span></a></nav>
+<div class="mbar"><a href="tel:+917799779913"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a><a href="#admissions"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>Enquire</a></div>
 <button class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -1242,6 +1341,70 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
   f.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => el.classList.remove('bad')));
   const tt = document.querySelector('.to-top'), pl = document.querySelector('.player');
   new IntersectionObserver(([en]) => tt.classList.toggle('away', en.isIntersecting), { threshold: .2 }).observe(pl);
+})();
+</script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer:fine)').matches;
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  /* --- UI sound effects (opt-in, synthesized) --- */
+  let AC = null, sfxOn = localStorage.getItem('bb-sfx') === '1';
+  const sfxBtn = $('.sfx');
+  const tone = (f, d = .08, type = 'sine', v = .05, slide = 0) => {
+    if (!sfxOn) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  };
+  const S = { hover: () => tone(1320, .05, 'sine', .018), click: () => { tone(660, .09, 'triangle', .05, 1.5); }, open: () => { tone(440, .25, 'sine', .04, 2); }, close: () => tone(880, .2, 'sine', .035, .5), chime: () => [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => tone(f, .5, 'sine', .035), i * 90)) };
+  const setSfx = on => { sfxOn = on; localStorage.setItem('bb-sfx', on ? '1' : '0'); sfxBtn.classList.toggle('on', on); sfxBtn.setAttribute('aria-pressed', on); sfxBtn.setAttribute('aria-label', on ? 'Turn interface sounds off' : 'Turn interface sounds on'); };
+  setSfx(sfxOn); sfxBtn.addEventListener('click', () => { setSfx(!sfxOn); S.chime(); });
+  if (fine) $$('.nav a, .chap, .tile, .btn, .dots-nav a, .qa button').forEach(el => el.addEventListener('pointerenter', S.hover));
+  document.addEventListener('click', e => {
+    const t = e.target.closest('a, button'); if (!t || t === sfxBtn) return;
+    if (t.matches('.tile, .poster')) S.open(); else if (t.matches('.lb-close')) S.close(); else S.click();
+    /* ripple */
+    if (t.matches('.btn, .chap, .pbtn') && !reduce) {
+      const r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
+      sp.className = 'rip'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      t.appendChild(sp); setTimeout(() => sp.remove(), 700);
+    }
+  });
+  const tp = $('.toppers'); tp && new IntersectionObserver(([en], o) => { if (en.isIntersecting) { S.chime(); o.disconnect(); } }, { threshold: .6 }).observe(tp);
+  /* --- FAQ accordion --- */
+  $$('.qa button').forEach(b => b.addEventListener('click', () => {
+    const qa = b.parentElement, open = !qa.classList.contains('open');
+    $$('.qa.open').forEach(o => { o.classList.remove('open'); o.querySelector('button').setAttribute('aria-expanded', false); });
+    qa.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  }));
+  /* --- lighting: hero cursor light + time-of-day rays --- */
+  const hero = $('.hero'), light = $('.hero-light'), h = new Date().getHours();
+  hero.style.setProperty('--rayo', h >= 6 && h < 17 ? .9 : h < 19 ? .6 : .3);
+  if (fine && !reduce) hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); light.style.setProperty('--lx', e.clientX - r.left + 'px'); light.style.setProperty('--ly', e.clientY - r.top + 'px'); });
+  /* light-aware borders */
+  if (fine) $$('.glow').forEach(el => el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--gx', e.clientX - r.left + 'px'); el.style.setProperty('--gy', e.clientY - r.top + 'px'); }));
+  /* --- ambilight from the film --- */
+  const v = $('.player video'), amb = $('.ambient'), cv = document.createElement('canvas'); cv.width = cv.height = 8;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  setInterval(() => {
+    if (v.paused || v.readyState < 2) return;
+    try { cx.drawImage(v, 0, 0, 8, 8); const d = cx.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; amb.style.setProperty('--amb', `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`); } catch (e) {}
+  }, 400);
+  /* --- side dots + mobile bar --- */
+  const dn = $('.dots-nav'), dl = $$('a', dn), mbar = $('.mbar');
+  const secs = dl.map(a => $(a.getAttribute('href')));
+  const so = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { dl.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); dn.classList.toggle('dark', en.target.matches('.gallery')); } }), { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(x => x && so.observe(x));
+  /* --- scroll velocity boosts marquees --- */
+  let ly = scrollY, vel = 0;
+  const tracks = $$('.marquee-track, .ribbon-track');
+  addEventListener('scroll', () => {
+    const y = scrollY; vel = Math.min(40, Math.abs(y - ly)); ly = y;
+    dn.classList.toggle('show', y > innerHeight * .6);
+    mbar.classList.toggle('show', y > innerHeight * .6 && !$('.adm-card').matches(':hover'));
+  }, { passive: true });
+  if (!reduce) (function loop() { vel *= .92; const rate = 1 + vel / 6; tracks.forEach(t => t.getAnimations().forEach(a => a.playbackRate = rate)); requestAnimationFrame(loop); })();
 })();
 </script>
 </body>
