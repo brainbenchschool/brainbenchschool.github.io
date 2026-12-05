@@ -733,6 +733,12 @@ html.dark .toast{background:#16213a}
 html.dark .lang button.on{background:var(--gold);color:#1a1206}
 .lang button[data-l=ur]{font-family:'Noto Nastaliq Urdu',serif;font-size:12px;line-height:1.4}
 html[lang=te] body{font-family:'Noto Sans Telugu',var(--sans)}
+html:is([lang=hi],[lang=te],[lang=ur]) .hero h1 .accent{display:inline-block;padding:.45em .06em .3em;margin:-.45em -.06em -.3em}
+html:is([lang=hi],[lang=te],[lang=ur]) .hero h1 .accent svg{bottom:calc(.3em - 4px)}
+html[lang=ur] .hero h1 .accent svg{bottom:-.3em}
+html[lang=ur] .hero h1{margin-bottom:.4em}
+@media (max-width:700px){html:is([lang=hi],[lang=te],[lang=ur]) .hero h1 .accent{white-space:normal}html:is([lang=hi],[lang=te],[lang=ur]) .hero h1{overflow-wrap:anywhere}html[lang=ur] .hero h1 .accent svg{bottom:-.4em}}
+html,body{overflow-x:clip}
 html[lang=hi] body{font-family:'Noto Sans Devanagari',var(--sans)}
 html[lang=hi] :is(h1,h2,h3,.h2,blockquote){font-family:'Noto Serif Devanagari',var(--serif);letter-spacing:0}
 html[lang=te] :is(h1,h2,h3,.h2,blockquote){font-family:'Noto Serif Telugu',var(--serif);letter-spacing:0}
@@ -1783,7 +1789,13 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
     orig.clear(); L = l; root.lang = l === 'en' ? 'en' : l;
     $$('.lang-menu button').forEach(b => b.hidden = b.dataset.l === l); document.querySelector('.lang-btn .cur').textContent = { en: 'EN', hi: 'हि', te: 'తె', ur: 'اُر' }[l];
     try { localStorage.setItem('bb-lang', l); } catch (e) {}
+    { const v = $('#film video'), sfx = l === 'en' ? '' : '-' + l, src = `media/brainbench-film${sfx}.mp4`, so = $('source', v);
+      const dl = $('#film a.dl'); if (dl) dl.href = src;
+      if (so && so.getAttribute('src') !== src) { const t = v.currentTime, playing = !v.paused; so.src = src; v.poster = `media/film-poster${sfx}.webp`; v.load();
+        v.addEventListener('loadedmetadata', () => { if (t) v.currentTime = Math.min(t, v.duration - .1); if (playing) v.play().catch(() => {}); }, { once: true }); } }
     if (l === 'en') return;
+    { const C = { hi: ['कैंपस', 'चेयरमैन', 'कक्षाएँ', 'समारोह', 'होनहार', 'प्रवेश', 'WhatsApp पर भेजने के लिए डाउनलोड करें'], te: ['క్యాంపస్', 'చైర్మన్', 'తరగతులు', 'వేడుకలు', 'విజేతలు', 'ప్రవేశాలు', 'WhatsAppలో పంపడానికి డౌన్‌లోడ్ చేయండి'], ur: ['کیمپس', 'چیئرمین', 'کلاس روم', 'تقریبات', 'کامیاب طلبہ', 'داخلے', 'WhatsApp پر بھیجنے کے لیے ڈاؤن لوڈ کریں'] }[l];
+      $$('#film .chap').forEach((c, i) => set(c, C[i] + ' ', 'node')); set($('#film a.dl'), C[6], 'node'); }
     loadFont(l); const t = T[l];
     const hrefs = ['#about', '#film', '#academics', '#achievements', '#gallery', '#admissions', '#contact'];
     hrefs.forEach((h, i) => $$(`.nav a[href="${h}"], .mobile-nav a[href="${h}"]`).forEach(a => set(a, t.nav[i])));
