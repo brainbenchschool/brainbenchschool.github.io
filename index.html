@@ -8,7 +8,12 @@
 <meta name="theme-color" content="#6e1d38">
 <meta property="og:title" content="Brainbench High School, Mahabubnagar">
 <meta property="og:description" content="Nursery to Class X since 2016. Together We Are Changing Lives.">
-<meta property="og:image" content="https://brainbenchschool.com/images/campus.webp">
+<meta property="og:image" content="https://brainbenchschool.com/images/og.jpg">
+<meta property="og:url" content="https://brainbenchschool.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brainbenchschool.com/">
+<link rel="preload" as="image" href="images/celebration.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"School","name":"Brainbench High School","url":"https://brainbenchschool.com/","logo":"https://brainbenchschool.com/images/crest.png","image":"https://brainbenchschool.com/images/og.jpg","telephone":"+91-7799779913","foundingDate":"2016","slogan":"Together We Are Changing Lives","address":{"@type":"PostalAddress","streetAddress":"Shashab Gutta","addressLocality":"Mahabubnagar","addressRegion":"Telangana","addressCountry":"IN"}}</script>
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -509,6 +514,24 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
 @media (pointer:coarse){.cursor,.cursor-dot{display:none}}
 @media (max-width:720px){.sound{top:10px;right:10px;padding:7px 11px 7px 8px;font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.h2 .w>span{transform:none!important}.hl .wd{opacity:1}.cursor,.cursor-dot{display:none}}
+
+/* ===== v4 ===== */
+.adm-card{grid-template-columns:1.1fr .9fr}
+.enq{position:relative;z-index:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:26px;backdrop-filter:blur(8px);display:grid;gap:12px}
+.enq h3{color:#fff;font-size:22px;margin-bottom:4px}
+.enq label{display:grid;gap:5px}
+.enq label span{font-size:13px;color:#f0dde4;font-weight:500}
+.enq input,.enq select{font:inherit;font-size:15px;color:var(--navy);background:#fff;border:2px solid transparent;border-radius:10px;padding:11px 13px;outline:none;transition:border-color .25s,box-shadow .25s;width:100%}
+.enq input:focus,.enq select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,154,62,.25)}
+.enq .bad{border-color:#f3a5a5}
+.enq .btn{justify-content:center;margin-top:4px}
+.enq .btn svg{width:20px;height:20px}
+.enq .btn:hover svg{transform:none}
+.enq-alt{font-size:13.5px;color:#f0dde4;text-align:center;margin:0!important}
+.enq-alt a{color:#fff;font-weight:600;border-bottom:1px solid rgba(255,255,255,.5)}
+.adm-card .h2{color:#fff}
+.to-top.away{opacity:0!important;pointer-events:none!important}
+@media (max-width:1080px){.adm-card{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -771,7 +794,7 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
   <div class="wrap">
     <div class="adm-card reveal zoom">
       <div style="position:relative;z-index:1">
-        <h2>Admissions enquiries are welcome</h2>
+        <h2 class="h2 reveal">Admissions enquiries are welcome</h2>
         <p>We admit students from Nursery to Class X. Call the school office for seat availability, fees and the documents you will need, or visit us during school hours.</p>
         <div class="steps">
           <div><b>1</b>Call or visit</div>
@@ -779,10 +802,14 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
           <div><b>3</b>Complete admission</div>
         </div>
       </div>
-      <div class="adm-actions">
-        <a class="btn btn-gold" data-magnetic href="tel:+917799779913">Call +91 77997 79913</a>
-        <a class="btn btn-line" href="#contact">Find the School</a>
-      </div>
+      <form class="enq" id="enquiry" novalidate>
+        <h3>Send an enquiry</h3>
+        <label><span>Parent's name</span><input name="name" required autocomplete="name" placeholder="Your name"></label>
+        <label><span>Class for admission</span><select name="cls" required><option value="">Select a class</option><option>Nursery</option><option>LKG</option><option>UKG</option><option>Class I</option><option>Class II</option><option>Class III</option><option>Class IV</option><option>Class V</option><option>Class VI</option><option>Class VII</option><option>Class VIII</option><option>Class IX</option><option>Class X</option></select></label>
+        <label><span>Message (optional)</span><input name="msg" placeholder="Any questions?"></label>
+        <button class="btn btn-gold" data-magnetic type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>Send on WhatsApp</button>
+        <p class="enq-alt">Or call <a href="tel:+917799779913">+91 77997 79913</a></p>
+      </form>
     </div>
   </div>
 </section>
@@ -1200,6 +1227,21 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;op
     d.style.left = d.style.top = c.style.left = c.style.top = '0'; d.style.transform = c.style.transform = 'none';
     (function loop() { cx += (mx - cx) * .18; cy += (my - cy) * .18; c.style.transform = `translate(${cx - c.offsetWidth / 2}px,${cy - c.offsetHeight / 2}px)`; requestAnimationFrame(loop); })();
   }
+})();
+</script>
+<script>
+(() => {
+  const f = document.getElementById('enquiry');
+  f.addEventListener('submit', e => {
+    e.preventDefault(); let ok = true;
+    ['name', 'cls'].forEach(n => { const el = f.elements[n], bad = !el.value.trim(); el.classList.toggle('bad', bad); if (bad) ok = false; });
+    if (!ok) { f.querySelector('.bad').focus(); return; }
+    const t = `Hello Brainbench High School, I would like to enquire about admission.\nParent: ${f.elements.name.value.trim()}\nClass: ${f.elements.cls.value}` + (f.elements.msg.value.trim() ? `\nMessage: ${f.elements.msg.value.trim()}` : '');
+    window.open('https://wa.me/917799779913?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  });
+  f.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => el.classList.remove('bad')));
+  const tt = document.querySelector('.to-top'), pl = document.querySelector('.player');
+  new IntersectionObserver(([en]) => tt.classList.toggle('away', en.isIntersecting), { threshold: .2 }).observe(pl);
 })();
 </script>
 </body>
