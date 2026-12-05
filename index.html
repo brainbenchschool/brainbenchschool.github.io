@@ -17,6 +17,7 @@
 <meta property="og:type" content="website">
 <script>try{if(localStorage.getItem("bb-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 <link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -662,6 +663,39 @@ html.dark .eyebrow b{color:#fff}
 .lb-thumbs button.on{opacity:1;border-color:var(--gold);transform:translateY(-3px)}
 .lightbox figure{margin-bottom:56px}
 @media (max-width:720px){.lb-thumbs{display:none}.lightbox figure{margin-bottom:0}.theme,.sfx{width:36px;height:36px}}
+
+/* ===== v7 ===== */
+.odo{display:inline-flex;height:1em;overflow:hidden;line-height:1;vertical-align:top}
+.odo .col{display:flex;flex-direction:column;transition:transform 2s cubic-bezier(.2,.9,.25,1)}
+.odo .col i{font-style:normal;height:1em;display:block;text-align:center}
+.grid:hover .tile:not(:hover) img{filter:brightness(.55) saturate(.7)}
+.grid .tile img{transition:transform 1s var(--ease),filter .5s}
+.c1 .dots b.on{background:linear-gradient(#fff,#fff) 0 0/0% 100% no-repeat,rgba(255,255,255,.45);animation:dotfill 3.8s linear forwards}
+@keyframes dotfill{to{background-size:100% 100%,auto}}
+.brand{cursor:pointer}
+.egg{position:fixed;left:50%;top:22%;transform:translate(-50%,10px);z-index:170;background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:var(--shadow);opacity:0;transition:opacity .4s,transform .5s var(--ease);pointer-events:none}
+html.dark .egg{background:#16213a}
+.egg.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== v8: parent tools ===== */
+.opt{font-style:normal;opacity:.7;font-weight:400}
+.age-hint{margin:-4px 0 0!important;font-size:13.5px;color:#fff;min-height:0;display:none;background:rgba(201,154,62,.18);border:1px solid rgba(201,154,62,.45);border-radius:10px;padding:9px 12px}
+.age-hint.on{display:block;animation:pop .45s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.enq input[type=date]{min-height:46px}
+.quick{display:flex;flex-wrap:wrap;gap:10px}
+.qbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:14px;font-weight:600;transition:border-color .3s,transform .3s var(--ease),background .3s}
+.qbtn:hover{border-color:var(--maroon);transform:translateY(-2px)}
+.qbtn svg{width:16px;height:16px;color:var(--maroon)}
+html.dark .qbtn{background:#16213a}
+.qr{display:flex;align-items:center;gap:12px;margin-top:18px}
+.qr img{border-radius:8px;background:#fff;padding:4px}
+.qr span{font-size:13px;line-height:1.45;color:#93a0ae;max-width:130px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:180;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:14.5px;font-weight:600;display:flex;gap:10px;align-items:center;opacity:0;transition:opacity .3s,transform .4s var(--ease);pointer-events:none;box-shadow:var(--shadow)}
+html.dark .toast{background:#16213a}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast::before{content:'';width:18px;height:18px;border-radius:50%;background:#1f9d55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+@media (max-width:720px){.toast{bottom:84px}.qr{display:none}}
 </style>
 </head>
 <body>
@@ -719,7 +753,7 @@ html.dark .eyebrow b{color:#fff}
   <div class="hero-light" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <span class="eyebrow enter d1"><b>Since 2016</b> Nursery to Class X</span>
+      <span class="eyebrow enter d1"><b>Since 2016</b> <span class="greet">Nursery to Class X</span></span>
       <h1 class="split"><span class="w"><span>Together</span></span> <span class="w"><span style="transition-delay:.08s">we</span></span> <span class="w"><span style="transition-delay:.16s">are</span></span> <span class="w"><span class="accent" style="transition-delay:.28s">changing lives<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 80 2, 200 2, 297 8"/></svg></span></span></h1>
       <p class="hero-lead enter d3">Brainbench High School in Shashab Gutta, Mahabubnagar gives children a caring place to learn, from their first day in Nursery to their Class X board examinations.</p>
       <div class="hero-actions enter d4">
@@ -746,10 +780,10 @@ html.dark .eyebrow b{color:#fff}
 
 <section class="stats" id="stats" aria-label="School at a glance">
   <div class="wrap">
-    <div class="stat reveal" style="--i:0"><strong data-count="2016" data-from="1990">2016</strong><span>Year established</span></div>
-    <div class="stat reveal" style="--i:1"><strong><span data-count="100">100</span><em>%</em></strong><span>SSC results</span></div>
-    <div class="stat reveal" style="--i:2"><strong><span data-count="10">10</span><em>+</em></strong><span>Students above 500 in SSC</span></div>
-    <div class="stat reveal" style="--i:3"><strong><span data-count="563">563</span></strong><span>Highest SSC score, 2024–25</span></div>
+    <div class="stat reveal" style="--i:0"><strong><span class="odo" data-odo="2016">2016</span></strong><span>Year established</span></div>
+    <div class="stat reveal" style="--i:1"><strong><span class="odo" data-odo="100">100</span><em>%</em></strong><span>SSC results</span></div>
+    <div class="stat reveal" style="--i:2"><strong><span class="odo" data-odo="10">10</span><em>+</em></strong><span>Students above 500 in SSC</span></div>
+    <div class="stat reveal" style="--i:3"><strong><span class="odo" data-odo="563">563</span></strong><span>Highest SSC score, 2024–25</span></div>
   </div>
 </section>
 
@@ -942,6 +976,8 @@ html.dark .eyebrow b{color:#fff}
         <h3>Send an enquiry</h3>
         <label><span>Parent's name</span><input name="name" required autocomplete="name" placeholder="Your name"></label>
         <label><span>Class for admission</span><select name="cls" required><option value="">Select a class</option><option>Nursery</option><option>LKG</option><option>UKG</option><option>Class I</option><option>Class II</option><option>Class III</option><option>Class IV</option><option>Class V</option><option>Class VI</option><option>Class VII</option><option>Class VIII</option><option>Class IX</option><option>Class X</option></select></label>
+        <label><span>Child's date of birth <em class="opt">optional, suggests a class</em></span><input name="dob" type="date" max="2099-12-31"></label>
+        <p class="age-hint" aria-live="polite"></p>
         <label><span>Message (optional)</span><input name="msg" placeholder="Any questions?"></label>
         <button class="btn btn-gold" data-magnetic type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>Send on WhatsApp</button>
         <p class="enq-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private: nothing is stored on this website. Your message opens in WhatsApp and is sent only when you press send.</p>
@@ -971,7 +1007,12 @@ html.dark .eyebrow b{color:#fff}
       <div class="info">
         <a class="glow reveal" style="--i:3" href="tel:+917799779913"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><div><small>Phone</small><strong>+91 77997 79913</strong></div></a>
         <a class="glow reveal" style="--i:4" href="https://www.google.com/maps/search/?api=1&amp;query=Brainbench+High+School+Shashab+Gutta+Mahabubnagar" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><div><small>Address · Get directions</small><strong>Shashab Gutta, Mahabubnagar, Telangana</strong></div></a>
-        <div class="item reveal" style="--i:5"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/></svg></i><div><small>Classes</small><strong>Nursery to Class X</strong></div></div>
+        <div class="quick reveal" style="--i:5">
+          <a class="qbtn" href="brainbench-high-school.vcf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Save to contacts</a>
+          <button class="qbtn" data-copy="+91 77997 79913"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy number</button>
+          <button class="qbtn share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share the school</button>
+        </div>
+        <div class="item reveal" style="--i:6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/></svg></i><div><small>Classes</small><strong>Nursery to Class X</strong></div></div>
       </div>
     </div>
     <div class="map reveal right" style="--i:2">
@@ -999,6 +1040,7 @@ html.dark .eyebrow b{color:#fff}
     <div>
       <h3>Contact</h3>
       <ul><li>Shashab Gutta, Mahabubnagar, Telangana</li><li><a href="tel:+917799779913">+91 77997 79913</a></li></ul>
+      <div class="qr"><img src="images/qr.png" alt="QR code linking to brainbenchschool.com" width="84" height="84" loading="lazy"><span>Scan to open this site on your phone</span></div>
     </div>
   </div>
   <div class="wordmark" aria-hidden="true">Brainbench</div>
@@ -1497,6 +1539,76 @@ html.dark .eyebrow b{color:#fff}
     cur = opened ? i : -1;
   }).observe(img, { attributes: true, attributeFilter: ['src'] });
   new MutationObserver(() => { if (!lb.classList.contains('open')) cur = -1; }).observe(lb, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* time-of-day greeting */
+  const h = new Date().getHours(), g = document.querySelector('.greet');
+  if (g) g.textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', welcome to Brainbench';
+  /* odometer digits */
+  const odos = [...document.querySelectorAll('.odo')];
+  odos.forEach(o => { const v = o.dataset.odo; o.setAttribute('aria-label', v); o.innerHTML = [...v].map(() => '<span class="col" aria-hidden="true">' + [...'0123456789'].map(d => `<i>${d}</i>`).join('') + '</span>').join(''); });
+  const roll = o => [...o.dataset.odo].forEach((d, i) => { const c = o.children[i]; c.style.transitionDelay = (i * 120) + 'ms'; c.style.transform = `translateY(${-d}em)`; });
+  if (reduce) odos.forEach(o => { [...o.children].forEach(c => c.style.transition = 'none'); roll(o); });
+  else new IntersectionObserver((es, ob) => es.forEach(en => { if (en.isIntersecting) { roll(en.target); ob.unobserve(en.target); } }), { threshold: .6 }).observe ? odos.forEach(o => new IntersectionObserver(([en], ob) => { if (en.isIntersecting) { roll(o); ob.disconnect(); } }, { threshold: .6 }).observe(o)) : 0;
+  /* crest easter egg: tap the header crest 5 times */
+  let taps = 0, tt;
+  const egg = document.createElement('div'); egg.className = 'egg'; egg.textContent = 'Together we are changing lives ✦'; document.body.appendChild(egg);
+  document.querySelector('.header .brand img').addEventListener('click', e => {
+    taps++; clearTimeout(tt); tt = setTimeout(() => taps = 0, 1200);
+    if (taps < 5) return; taps = 0; e.preventDefault();
+    egg.classList.add('show'); setTimeout(() => egg.classList.remove('show'), 2600);
+    if (reduce) return;
+    const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+    const x = c.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * d; c.height = innerHeight * d; x.scale(d, d);
+    const cols = ['#c99a3e', '#6e1d38', '#f4e7cc', '#e0b862', '#b43c66'], t0 = performance.now();
+    const P = Array.from({ length: 160 }, () => { const a = Math.random() * 6.283, sp = 4 + Math.random() * 10; return { x: 70, y: 80, vx: Math.cos(a) * sp + 6, vy: Math.sin(a) * sp, s: 4 + Math.random() * 5, r: Math.random() * 6, c: cols[Math.random() * 5 | 0] }; });
+    (function f(t) { const age = (t - t0) / 1000; x.clearRect(0, 0, innerWidth, innerHeight);
+      P.forEach(p => { p.vy += .25; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += .1; x.save(); x.globalAlpha = Math.max(0, 1 - age / 3); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+      age < 3 ? requestAnimationFrame(f) : c.remove(); })(t0);
+  });
+})();
+</script>
+<script>
+(() => {
+  const $ = q => document.querySelector(q);
+  const toast = (() => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); let h; return m => { t.textContent = m; t.classList.add('show'); clearTimeout(h); h = setTimeout(() => t.classList.remove('show'), 2400); }; })();
+  /* class finder from date of birth (guide only) */
+  const f = $('#enquiry'), dob = f.elements.dob, hint = $('.age-hint'), sel = f.elements.cls;
+  const classes = ['Nursery', 'LKG', 'UKG', 'Class I', 'Class II', 'Class III', 'Class IV', 'Class V', 'Class VI', 'Class VII', 'Class VIII', 'Class IX', 'Class X'];
+  const now = new Date(), ref = new Date(now.getMonth() >= 5 ? now.getFullYear() + 1 : now.getFullYear(), 5, 1);
+  let ageNote = '';
+  dob.addEventListener('change', () => {
+    ageNote = ''; hint.classList.remove('on'); if (!dob.value) return;
+    const b = new Date(dob.value); let age = ref.getFullYear() - b.getFullYear(); if (ref < new Date(ref.getFullYear(), b.getMonth(), b.getDate())) age--;
+    const yr = `${ref.getFullYear()}–${String(ref.getFullYear() + 1).slice(2)}`;
+    let msg;
+    if (isNaN(age) || age < 0) return;
+    if (age < 3) msg = `Your child will be ${age} on 1 June ${ref.getFullYear()}. Nursery usually starts at age 3, so please call us to plan ahead.`;
+    else if (age > 15) msg = `Your child will be ${age} on 1 June ${ref.getFullYear()}. Please call the office to discuss the right class.`;
+    else { const c = classes[age - 3]; sel.value = c; sel.classList.remove('bad'); msg = `Suggested class for ${yr}: ${c} (age ${age} on 1 June). The school office will confirm.`; }
+    ageNote = `Child's age on 1 June ${ref.getFullYear()}: ${age}`;
+    hint.textContent = msg; void hint.offsetWidth; hint.classList.add('on');
+  });
+  /* add age to the WhatsApp message */
+  const _open = window.open;
+  window.open = function (u, ...r) { if (ageNote && typeof u === 'string' && u.includes('wa.me/917799779913')) u += encodeURIComponent('\n' + ageNote); return _open.call(window, u, ...r); };
+  /* copy number */
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { const t = document.createElement('textarea'); t.value = b.dataset.copy; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    toast('Phone number copied');
+  }));
+  /* share */
+  const data = { title: 'Brainbench High School', text: 'Brainbench High School, Shashab Gutta, Mahabubnagar. Nursery to Class X.', url: 'https://brainbenchschool.com' };
+  $('.qbtn.share').addEventListener('click', async () => {
+    if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(data.text + ' ' + data.url), '_blank', 'noopener');
+  });
+  $('a[href$=".vcf"]').addEventListener('click', () => setTimeout(() => toast('Contact card downloaded. Open it to save'), 300));
+  /* installable + offline */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
 </script>
 </body>
