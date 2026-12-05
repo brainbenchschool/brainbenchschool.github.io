@@ -315,7 +315,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
   .collage{height:520px}
   .about .wrap,.chairman .wrap,.achieve .wrap,.contact .wrap{grid-template-columns:1fr;gap:56px}
   .about-media{max-width:560px}
-  .chairman .portrait{max-width:440px}
+  .chairman .portrait-wrap{max-width:460px}
   .stages{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:repeat(3,1fr)}
   .adm-card{grid-template-columns:1fr;padding:56px 40px}
@@ -368,7 +368,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
 
 /* ===== v2: interactive + cinematic layer ===== */
 .fabric{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 55%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 55%);touch-action:pan-y}
-.fabric-hint{position:absolute;left:max(24px,calc((100vw - 1180px)/2));bottom:80px;z-index:2;font-size:12.5px;color:#9a8f86;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity 1s 2.4s}
+.fabric-hint{position:absolute;right:max(24px,calc((100vw - 1180px)/2));top:22px;z-index:2;font-size:12.5px;color:#9a8f86;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity 1s 2.4s}
 .loaded .fabric-hint{opacity:1}
 .fabric-hint i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,154,62,.6);animation:ping 2s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 10px rgba(201,154,62,0)}100%{box-shadow:0 0 0 0 rgba(201,154,62,0)}}
@@ -453,6 +453,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
 [data-speed]{will-change:transform}
 
 @media (max-width:1080px){
+  .fabric-hint{display:none}
   .film-head{flex-direction:column;align-items:flex-start;gap:16px}
   .tl{grid-template-columns:1fr;padding-top:0;padding-left:40px;gap:40px}
   .tl-line{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto}
@@ -474,6 +475,40 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
   .split .w>span{transform:none!important}
   .player{transform:none!important}
 }
+
+/* ===== v3 ===== */
+body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sound{position:absolute;top:16px;right:16px;z-index:3;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px 9px 10px;background:rgba(255,255,255,.92);color:var(--maroon);font-weight:600;font-size:13.5px;box-shadow:0 8px 20px -8px rgba(0,0,0,.4);transition:transform .3s var(--ease),background .3s}
+.sound:hover{transform:scale(1.05)}
+.sound svg{width:18px;height:18px}
+.sound .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.sound .bars i{width:3px;background:currentColor;border-radius:1px;height:4px}
+.player.unmuted.playing .sound .bars i{animation:eq .9s ease-in-out infinite alternate}
+.sound .bars i:nth-child(2){animation-delay:-.3s!important}.sound .bars i:nth-child(3){animation-delay:-.6s!important}
+@keyframes eq{to{height:14px}}
+.player:not(.unmuted) .sound{animation:nudge 2.6s var(--ease) infinite}
+@keyframes nudge{0%,80%,100%{transform:none}88%{transform:scale(1.07)}}
+.h2 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
+.h2 .w>span{display:inline-block;transform:translateY(105%);transition:transform .9s var(--ease);transition-delay:calc(var(--wi) * 55ms)}
+.h2.in .w>span{transform:none}
+.h2.reveal{opacity:1;transform:none}
+.hl .wd{opacity:.18;transition:opacity .25s}
+.hl .wd.lit{opacity:1}
+.portrait-wrap{position:relative;padding:10px;border-radius:calc(var(--radius) + 10px)}
+.portrait-wrap::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang,0deg),transparent 0 60%,var(--gold) 75%,var(--maroon) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 6s linear infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ang{to{--ang:360deg}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:140}
+.wordmark{font-family:var(--serif);font-weight:700;font-size:clamp(64px,15vw,220px);line-height:.8;letter-spacing:-.04em;text-align:center;padding:30px 0 0;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.12);background:linear-gradient(90deg,rgba(201,154,62,.55),rgba(201,154,62,.55)) no-repeat;background-size:var(--wm,0%) 100%;-webkit-background-clip:text;background-clip:text;user-select:none;overflow:hidden;white-space:nowrap}
+.cursor,.cursor-dot{position:fixed;left:0;top:0;pointer-events:none;z-index:250;border-radius:50%;transform:translate(-50%,-50%)}
+.cursor{width:34px;height:34px;border:1.5px solid rgba(110,29,56,.55);transition:width .3s var(--ease),height .3s var(--ease),background .3s,border-color .3s,opacity .3s}
+.cursor-dot{width:6px;height:6px;background:var(--maroon)}
+.cursor.hover{width:60px;height:60px;background:rgba(201,154,62,.14);border-color:var(--gold)}
+.cursor.dark{border-color:rgba(255,255,255,.6)}
+.cursor.hide,.cursor-dot.hide{opacity:0}
+@media (pointer:coarse){.cursor,.cursor-dot{display:none}}
+@media (max-width:720px){.sound{top:10px;right:10px;padding:7px 11px 7px 8px;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.h2 .w>span{transform:none!important}.hl .wd{opacity:1}.cursor,.cursor-dot{display:none}}
 </style>
 </head>
 <body>
@@ -567,16 +602,18 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
         <span class="kicker reveal">Watch</span>
         <h2 class="h2 reveal" style="--i:1">Brainbench in thirty seconds</h2>
       </div>
-      <p class="lead reveal" style="--i:2">A short film of our campus, our Chairman, our classrooms and our proudest moments.</p>
+      <p class="lead reveal" style="--i:2">A short film of our campus, our Chairman, our classrooms and our proudest moments, with an original soundtrack.</p>
     </div>
     <div class="player paused reveal zoom" style="--i:2">
       <video playsinline muted preload="metadata" poster="media/film-poster.webp" aria-label="Short film about Brainbench High School">
         <source src="media/brainbench-film.mp4" type="video/mp4">
       </video>
+      <button class="sound" aria-label="Turn sound on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="x" d="M22 9l-6 6M16 9l6 6"/></svg><span class="bars"><i></i><i></i><i></i></span><span class="lbl">Tap for sound</span></button>
       <button class="big-play" aria-label="Play film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
       <div class="player-ui">
         <button class="pbtn p-toggle" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
         <div class="ptrack" role="slider" aria-label="Film progress" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <button class="pbtn p-mute" aria-label="Unmute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg></button>
         <button class="pbtn p-full" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
@@ -625,14 +662,14 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
 
 <section class="chairman pad" id="chairman">
   <div class="wrap">
-    <figure class="portrait reveal left">
+    <div class="portrait-wrap reveal left"><figure class="portrait">
       <img src="images/chairman.webp" alt="Mohammed Imtiyaz Ahmed, Chairman of Brainbench High School" loading="lazy">
       <figcaption><strong>Mohammed Imtiyaz Ahmed</strong><span>Chairman, Brainbench High School</span></figcaption>
-    </figure>
+    </figure></div>
     <div>
       <span class="kicker reveal">From the Chairman</span>
       <h2 class="h2 reveal" style="--i:1">A message to our families</h2>
-      <blockquote class="reveal" style="--i:2">Every child brings a unique promise, and it is our privilege to help that promise flourish. We strive to make learning meaningful, inspire curiosity and build the confidence to face new challenges.</blockquote>
+      <blockquote class="reveal hl" style="--i:2">Every child brings a unique promise, and it is our privilege to help that promise flourish. We strive to make learning meaningful, inspire curiosity and build the confidence to face new challenges.</blockquote>
       <p class="more reveal" style="--i:3">Our goal is to nurture not only academic achievement, but also kindness, integrity, discipline and respect. With the combined efforts of teachers, parents and students, we hope to shape capable and compassionate young people. Thank you for being part of the Brainbench family.</p>
       <div class="sign reveal" style="--i:4"><strong>Mohammed Imtiyaz Ahmed</strong></div>
     </div>
@@ -789,6 +826,7 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
       <ul><li>Shashab Gutta, Mahabubnagar, Telangana</li><li><a href="tel:+917799779913">+91 77997 79913</a></li></ul>
     </div>
   </div>
+  <div class="wordmark" aria-hidden="true">Brainbench</div>
   <div class="wrap bottom">
     <span>© <span id="year">2026</span> Brainbench High School. All rights reserved.</span>
     <span>brainbenchschool.com</span>
@@ -1101,6 +1139,67 @@ blockquote::before{content:'\201C';position:absolute;left:-4px;top:-70px;font-si
     const r = gal.getBoundingClientRect();
     gal.style.setProperty('--mx', e.clientX - r.left + 'px'); gal.style.setProperty('--my', e.clientY - r.top + 'px');
   });
+})();
+</script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer:fine)').matches;
+  /* sound */
+  const pl = document.querySelector('.player'), v = pl.querySelector('video'), sb = pl.querySelector('.sound'), mb = pl.querySelector('.p-mute');
+  const on = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const off = mb.innerHTML;
+  const setSound = u => {
+    v.muted = !u; pl.classList.toggle('unmuted', u);
+    sb.querySelector('.lbl').textContent = u ? 'Sound on' : 'Tap for sound';
+    sb.querySelector('.ico').style.display = u ? 'none' : ''; sb.querySelector('.bars').style.display = u ? '' : 'none';
+    sb.setAttribute('aria-label', u ? 'Mute sound' : 'Turn sound on');
+    mb.innerHTML = u ? on : off; mb.setAttribute('aria-label', u ? 'Mute' : 'Unmute');
+  };
+  setSound(false);
+  const flip = e => { e.stopPropagation(); const u = v.muted; setSound(u); if (u && v.paused) v.play(); };
+  sb.addEventListener('click', flip); mb.addEventListener('click', flip);
+  pl.querySelector('.big-play').addEventListener('click', () => setSound(true));
+  addEventListener('keydown', e => { if (e.key === 'm' && document.activeElement.closest && document.activeElement.closest('.player')) flip(e); });
+  /* h2 word reveal */
+  document.querySelectorAll('.h2').forEach(h => {
+    let i = 0; h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w"><span style="--wi:${i++}">${w}</span></span>`).join(' ');
+  });
+  /* quote highlight on scroll */
+  const q = document.querySelector('.hl'); let words = [];
+  if (q && !reduce) { q.innerHTML = q.textContent.trim().split(/\s+/).map(w => `<span class="wd">${w}</span>`).join(' '); words = [...q.querySelectorAll('.wd')]; }
+  /* footer wordmark fill */
+  const wm = document.querySelector('.wordmark');
+  const scr = () => {
+    const vh = innerHeight;
+    if (words.length) { const r = q.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh * .85 - r.top) / (r.height + vh * .3))); const n = Math.round(p * words.length); words.forEach((w, i) => w.classList.toggle('lit', i < n)); }
+    if (wm) { const r = wm.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh - r.top) / (r.height + 120))); wm.style.setProperty('--wm', (p * 100).toFixed(1) + '%'); }
+  };
+  addEventListener('scroll', () => requestAnimationFrame(scr), { passive: true }); scr();
+  /* confetti when toppers appear */
+  const tp = document.querySelector('.toppers');
+  if (tp && !reduce) new IntersectionObserver(([en], o) => {
+    if (!en.isIntersecting) return; o.disconnect();
+    const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+    const x = c.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * d; c.height = innerHeight * d; x.scale(d, d);
+    const r = tp.getBoundingClientRect(), cols = ['#c99a3e', '#6e1d38', '#f4e7cc', '#14233a', '#e0b862'];
+    const P = Array.from({ length: 110 }, () => ({ x: r.left + r.width * Math.random(), y: r.top + 20, vx: (Math.random() - .5) * 9, vy: -Math.random() * 11 - 4, s: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.random() * 5 | 0] }));
+    const t0 = performance.now();
+    (function f(t) {
+      x.clearRect(0, 0, innerWidth, innerHeight); const age = (t - t0) / 1000;
+      P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.globalAlpha = Math.max(0, 1 - age / 3); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+      age < 3 ? requestAnimationFrame(f) : c.remove();
+    })(t0);
+  }, { threshold: .6 }).observe(tp);
+  /* custom cursor */
+  if (fine && !reduce) {
+    const c = document.createElement('div'), d = document.createElement('div'); c.className = 'cursor hide'; d.className = 'cursor-dot hide'; document.body.append(c, d);
+    let mx = 0, my = 0, cx = 0, cy = 0;
+    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; d.style.transform = `translate(${mx - 3}px,${my - 3}px)`; c.classList.remove('hide'); d.classList.remove('hide');
+      const t = e.target; c.classList.toggle('hover', !!t.closest('a,button,[data-tilt],.ptrack')); c.classList.toggle('dark', !!t.closest('.gallery,.footer,.stats,.adm-card,.player,.topbar')); });
+    document.addEventListener('pointerleave', () => { c.classList.add('hide'); d.classList.add('hide'); });
+    d.style.left = d.style.top = c.style.left = c.style.top = '0'; d.style.transform = c.style.transform = 'none';
+    (function loop() { cx += (mx - cx) * .18; cy += (my - cy) * .18; c.style.transform = `translate(${cx - c.offsetWidth / 2}px,${cy - c.offsetHeight / 2}px)`; requestAnimationFrame(loop); })();
+  }
 })();
 </script>
 </body>
