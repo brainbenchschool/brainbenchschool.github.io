@@ -696,6 +696,23 @@ html.dark .toast{background:#16213a}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast::before{content:'';width:18px;height:18px;border-radius:50%;background:#1f9d55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 @media (max-width:720px){.toast{bottom:84px}.qr{display:none}}
+
+/* ===== v9: 3D ring + scroll depth ===== */
+.ring-stage{position:relative;height:420px;margin-top:70px;perspective:1400px;perspective-origin:50% 30%;cursor:grab;touch-action:pan-y;user-select:none}
+.ring-stage:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:40px;width:260px;height:190px;margin-left:-130px;transform-style:preserve-3d;--r:330px}
+.ring figure{position:absolute;inset:0;margin:0;border-radius:14px;overflow:hidden;transform:rotateY(calc(var(--k) * 45deg)) translateZ(var(--r));box-shadow:0 20px 40px -20px rgba(0,0,0,.7);-webkit-box-reflect:below 10px linear-gradient(transparent 60%,rgba(255,255,255,.18));transition:filter .3s}
+.ring img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ring-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#8d9aab;font-size:13px;letter-spacing:.06em;margin:0}
+@media (max-width:720px){.ring-stage{height:300px;margin-top:50px}.ring{width:170px;height:124px;margin-left:-85px;--r:215px;top:30px}}
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    main>section:not(.hero)>.wrap{animation:depth linear both;animation-timeline:view();animation-range:entry 0% entry 55%;transform-origin:50% 0%}
+    @keyframes depth{from{transform:perspective(1200px) rotateX(9deg) translateY(50px) scale(.96);opacity:.35}to{transform:none;opacity:1}}
+    .stage-img img,.about-media .main img,.portrait img{animation:imgdepth linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+    @keyframes imgdepth{from{transform:scale(1.18) translateY(-4%)}to{transform:scale(1.04) translateY(4%)}}
+  }
+}
 </style>
 </head>
 <body>
@@ -957,7 +974,7 @@ html.dark .toast{background:#16213a}
       <button class="tile reveal" style="--i:4" data-lightbox="images/recognition.webp" data-caption="Recognition ceremony"><img src="images/recognition.webp" alt="Students receiving awards" loading="lazy" style="object-position:center 20%"><span>Recognition day</span></button>
     </div>
   </div>
-  <div class="ribbon" aria-hidden="true"><div class="ribbon-track"><img src="images/celebration.webp" alt="" loading="lazy"><img src="images/storytime.webp" alt="" loading="lazy"><img src="images/campus.webp" alt="" loading="lazy"><img src="images/computer-class.webp" alt="" loading="lazy"><img src="images/recognition.webp" alt="" loading="lazy"><img src="images/chairman.webp" alt="" loading="lazy"><img src="images/toppers-2024-25.webp" alt="" loading="lazy"><img src="images/campus-gate.webp" alt="" loading="lazy"><img src="images/celebration.webp" alt="" loading="lazy"><img src="images/storytime.webp" alt="" loading="lazy"><img src="images/campus.webp" alt="" loading="lazy"><img src="images/computer-class.webp" alt="" loading="lazy"><img src="images/recognition.webp" alt="" loading="lazy"><img src="images/chairman.webp" alt="" loading="lazy"><img src="images/toppers-2024-25.webp" alt="" loading="lazy"><img src="images/campus-gate.webp" alt="" loading="lazy"></div></div>
+  <div class="ring-stage" aria-hidden="true"><div class="ring"><figure style="--k:0"><img src="images/celebration.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:1"><img src="images/storytime.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:2"><img src="images/campus.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:3"><img src="images/computer-class.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:4"><img src="images/recognition.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:5"><img src="images/chairman.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:6"><img src="images/toppers-2024-25.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:7"><img src="images/campus-gate.webp" alt="" loading="lazy" draggable="false"></figure></div><p class="ring-hint">Drag to spin</p></div>
 </section>
 
 <section class="admissions" id="admissions">
@@ -1609,6 +1626,25 @@ html.dark .toast{background:#16213a}
   $('a[href$=".vcf"]').addEventListener('click', () => setTimeout(() => toast('Contact card downloaded. Open it to save'), 300));
   /* installable + offline */
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+})();
+</script>
+<script>
+(() => {
+  const st = document.querySelector('.ring-stage'), ring = st && st.querySelector('.ring'); if (!ring) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, figs = [...ring.children];
+  let ang = 0, vel = reduce ? 0 : .12, drag = false, lx = 0, run = false;
+  st.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; st.setPointerCapture(e.pointerId); });
+  st.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; vel = dx * .25; ang += dx * .25; });
+  const up = () => { drag = false; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  new IntersectionObserver(([en]) => { run = en.isIntersecting; if (run) requestAnimationFrame(tick); }).observe(st);
+  function tick() {
+    if (!run) return;
+    if (!drag) { vel += ((reduce ? 0 : .12) - vel) * .03; ang += vel; }
+    ring.style.transform = `rotateX(-6deg) rotateY(${ang}deg)`;
+    figs.forEach((f, k) => { const a = ((k * 45 + ang) % 360 + 360) % 360, front = Math.cos(a * Math.PI / 180); f.style.filter = `brightness(${.45 + .55 * (front + 1) / 2})`; });
+    requestAnimationFrame(tick);
+  }
+  ring.style.transform = 'rotateX(-6deg)'; requestAnimationFrame(tick);
 })();
 </script>
 </body>
