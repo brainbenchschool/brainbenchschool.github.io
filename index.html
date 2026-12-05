@@ -713,6 +713,17 @@ html.dark .toast{background:#16213a}
     @keyframes imgdepth{from{transform:scale(1.18) translateY(-4%)}to{transform:scale(1.04) translateY(4%)}}
   }
 }
+
+/* ===== v10: 3D flip stats + extruded headline ===== */
+.stat{perspective:900px;cursor:pointer;outline:none}
+.flip{display:grid;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.4,1)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center}
+.face.back{transform:rotateY(180deg);align-items:center}
+.face.back p{font-family:var(--serif);font-size:19px;line-height:1.4;color:#fff;max-width:230px;margin:0}
+.face.back p::before{content:'';display:block;width:26px;height:2px;background:var(--gold);margin:0 auto 12px}
+.stat:hover .flip,.stat:focus-visible .flip,.stat.flipped .flip{transform:rotateY(180deg)}
+.face>span{display:block;margin-top:10px;font-size:15px;color:#ecd9df}
+.hero h1{transition:text-shadow .2s}
 </style>
 </head>
 <body>
@@ -797,10 +808,10 @@ html.dark .toast{background:#16213a}
 
 <section class="stats" id="stats" aria-label="School at a glance">
   <div class="wrap">
-    <div class="stat reveal" style="--i:0"><strong><span class="odo" data-odo="2016">2016</span></strong><span>Year established</span></div>
-    <div class="stat reveal" style="--i:1"><strong><span class="odo" data-odo="100">100</span><em>%</em></strong><span>SSC results</span></div>
-    <div class="stat reveal" style="--i:2"><strong><span class="odo" data-odo="10">10</span><em>+</em></strong><span>Students above 500 in SSC</span></div>
-    <div class="stat reveal" style="--i:3"><strong><span class="odo" data-odo="563">563</span></strong><span>Highest SSC score, 2024–25</span></div>
+    <div class="stat reveal" style="--i:0" tabindex="0"><div class="flip"><div class="face"><strong><span class="odo" data-odo="2016">2016</span></strong><span>Year established</span></div><div class="face back"><p>Ten years of teaching families across Mahabubnagar</p></div></div></div>
+    <div class="stat reveal" style="--i:1" tabindex="0"><div class="flip"><div class="face"><strong><span class="odo" data-odo="100">100</span><em>%</em></strong><span>SSC results</span></div><div class="face back"><p>Every student who sat the SSC exams passed</p></div></div></div>
+    <div class="stat reveal" style="--i:2" tabindex="0"><div class="flip"><div class="face"><strong><span class="odo" data-odo="10">10</span><em>+</em></strong><span>Students above 500 in SSC</span></div><div class="face back"><p>Students scored above 500 out of 600 in SSC</p></div></div></div>
+    <div class="stat reveal" style="--i:3" tabindex="0"><div class="flip"><div class="face"><strong><span class="odo" data-odo="563">563</span></strong><span>Highest SSC score, 2024–25</span></div><div class="face back"><p>Top score 2024–25, by Ahmedi Umaima Imtiyaz</p></div></div></div>
   </div>
 </section>
 
@@ -1645,6 +1656,17 @@ html.dark .toast{background:#16213a}
     requestAnimationFrame(tick);
   }
   ring.style.transform = 'rotateX(-6deg)'; requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(() => {
+  document.querySelectorAll('.stat').forEach(st => st.addEventListener('click', () => { if (!matchMedia('(hover:hover)').matches) st.classList.toggle('flipped'); }));
+  const h1 = document.querySelector('.hero h1'), hero = document.querySelector('.hero');
+  if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) hero.addEventListener('pointermove', e => {
+    const r = h1.getBoundingClientRect(), dx = (r.left + r.width / 2 - e.clientX) / innerWidth, dy = (r.top + r.height / 2 - e.clientY) / innerHeight;
+    const dark = document.documentElement.classList.contains('dark'), c = dark ? '0,0,0' : '110,29,56';
+    h1.style.textShadow = [1, 2, 3, 4, 5, 6].map(i => `${(dx * i * 2.2).toFixed(1)}px ${(dy * i * 2.2).toFixed(1)}px 0 rgba(${c},${(.07 - i * .009).toFixed(3)})`).join(',');
+  });
 })();
 </script>
 </body>
