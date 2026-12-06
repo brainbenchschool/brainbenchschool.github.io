@@ -773,6 +773,26 @@ html.dark .lang-menu{background:#16213a}
 .lang-menu.open button:nth-child(2){animation-delay:.04s}.lang-menu.open button:nth-child(3){animation-delay:.08s}.lang-menu.open button:nth-child(4){animation-delay:.12s}
 @keyframes lmi{from{opacity:0;transform:translateX(8px)}}
 @media (max-width:720px){.lang-btn{height:36px;min-width:36px;padding:0 8px}.lang-btn .cur{display:none}.header .wrap{gap:8px}}
+
+/* hero 3D wheel */
+.hwheel{position:relative;height:min(620px,74vh);min-height:500px;perspective:950px;perspective-origin:50% 36%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.hwheel:active{cursor:grabbing}
+.hw-ring{position:absolute;left:calc(50% + 12px);top:42%;--cw:clamp(150px,13.5vw,204px);width:var(--cw);height:calc(var(--cw) * 1.38);margin:calc(var(--cw) * -.78) 0 0 calc(var(--cw) / -2);transform-style:preserve-3d;--r:calc(var(--cw) * 1.47);transform:rotateY(180deg)}
+.hw-ring figure{position:absolute;inset:0;margin:0;border-radius:18px;overflow:hidden;background:#e9e2d8;transform:rotateY(calc(var(--k) * 45deg)) translateZ(var(--r));backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 34px 50px -30px rgba(40,10,25,.6),0 0 0 1px rgba(255,255,255,.5) inset;-webkit-box-reflect:below 14px linear-gradient(transparent 72%,rgba(255,255,255,.24));cursor:pointer}
+.hw-ring img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.hw-ring figure::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 48%,transparent 62%) calc(var(--g,0) * 100% + 50%) 0/260% 100% no-repeat,linear-gradient(transparent 55%,rgba(20,8,14,calc(.35 - var(--f,1) * .35)));pointer-events:none;mix-blend-mode:soft-light}
+.hw-cap{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:9px 18px 9px 10px;box-shadow:0 10px 30px -14px rgba(40,10,25,.45);white-space:nowrap;z-index:4;font-size:14px;font-weight:600;color:var(--navy)}
+.hw-cap b{background:var(--maroon);color:#fff;border-radius:999px;font-size:11.5px;padding:4px 9px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.hw-cap i{width:46px;height:3px;border-radius:2px;background:rgba(110,29,56,.15);overflow:hidden;position:relative}
+.hw-cap i::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(var(--p,0))}
+.hw-cap span{transition:opacity .3s,transform .3s}
+.hw-cap.swap span{opacity:0;transform:translateY(5px)}
+.hwheel .badge{bottom:13%;left:-10px}
+html.dark .hw-cap{background:rgba(22,33,58,.92);color:var(--ink)}
+html.dark .hw-ring figure{-webkit-box-reflect:below 14px linear-gradient(transparent 72%,rgba(255,255,255,.12))}
+@media (max-width:1080px){.hwheel{height:560px;min-height:0}}
+@media (max-width:720px){.hwheel{height:470px}.hw-ring{left:50%;width:162px;height:224px;margin:-128px 0 0 -81px;--r:236px}.hw-cap{font-size:13px;bottom:2%}.hwheel .badge{display:none}}
+@media (prefers-reduced-motion:reduce){.hw-ring{transform:none}}
 </style>
 </head>
 <body>
@@ -852,10 +872,9 @@ html.dark .lang-menu{background:#16213a}
         <div><strong>563/600</strong><span>Top SSC score, 2024–25</span></div>
       </div>
     </div>
-    <div class="collage enter d3" aria-hidden="true">
-      <figure class="c1"><div class="slide on" data-cap="Annual celebration"><img src="images/celebration.webp" alt="" style="object-position:center 30%"></div><div class="slide" data-cap="Our campus"><img src="images/campus.webp" alt="" style="object-position:center 45%" loading="lazy"></div><div class="slide" data-cap="Our Chairman"><img src="images/chairman.webp" alt="" style="object-position:center 15%" loading="lazy"></div><div class="slide" data-cap="Story time"><img src="images/storytime.webp" alt="" style="object-position:center" loading="lazy"></div><div class="slide" data-cap="Recognition day"><img src="images/recognition.webp" alt="" style="object-position:center 20%" loading="lazy"></div><div class="slide" data-cap="Computer lessons"><img src="images/computer-class.webp" alt="" style="object-position:center" loading="lazy"></div><div class="slide" data-cap="SSC toppers 2024–25"><img src="images/toppers-2024-25.webp" alt="" style="object-position:center 10%" loading="lazy"></div><span class="slide-cap">Annual celebration</span><span class="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></figure>
-      <figure class="c2 float"><img src="images/storytime.webp" alt=""></figure>
-      <figure class="c3 float"><img src="images/computer-class.webp" alt=""></figure>
+    <div class="hwheel enter d3" aria-hidden="true">
+      <div class="hw-ring"><figure style="--k:0" data-src="images/toppers-2024-25.webp"><img src="images/toppers-2024-25.webp" alt="" draggable="false" style="object-position:center 8%"></figure><figure style="--k:1" data-src="images/campus-gate.webp"><img src="images/campus-gate.webp" alt="" draggable="false" style="object-position:center"></figure><figure style="--k:2" data-src="images/chairman.webp"><img src="images/chairman.webp" alt="" draggable="false" style="object-position:center 15%" loading="lazy"></figure><figure style="--k:3" data-src="images/computer-class.webp"><img src="images/computer-class.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:4" data-src="images/celebration.webp"><img src="images/celebration.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:5" data-src="images/storytime.webp"><img src="images/storytime.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:6" data-src="images/recognition.webp"><img src="images/recognition.webp" alt="" draggable="false" style="object-position:center 20%" loading="lazy"></figure><figure style="--k:7" data-src="images/campus.webp"><img src="images/campus.webp" alt="" draggable="false" style="object-position:center 45%"></figure></div>
+      <div class="hw-cap"><b>01</b><i></i><span>SSC toppers 2024–25</span></div>
       <div class="badge"><img src="images/crest.png" alt=""><div><strong>Brainbench</strong><span>Est. 2016</span></div></div>
     </div>
   </div>
@@ -1220,7 +1239,7 @@ html.dark .lang-menu{background:#16213a}
 
   // subtle parallax on hero collage
   const collage = document.querySelector('.collage');
-  if (!reduce && matchMedia('(pointer:fine)').matches) {
+  if (collage && !reduce && matchMedia('(pointer:fine)').matches) {
     document.querySelector('.hero').addEventListener('pointermove', e => {
       const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
       collage.querySelectorAll('figure').forEach((f, i) => {
@@ -1817,6 +1836,67 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
   $$('.lang-menu button').forEach(b => b.hidden = b.dataset.l === 'en');
   let saved = 'en'; try { saved = localStorage.getItem('bb-lang') || 'en'; } catch (e) {}
   if (saved !== 'en') apply(saved);
+})();
+</script>
+<script>
+(() => {
+  const W = document.querySelector('.hwheel'); if (!W) return;
+  const ring = W.querySelector('.hw-ring'), figs = [...ring.children], n = figs.length, step = 360 / n;
+  const cap = W.querySelector('.hw-cap'), capN = cap.querySelector('b'), capT = cap.querySelector('span'), bar = cap.querySelector('i');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, DWELL = 3200;
+  const CAPS = {
+    en: ['SSC toppers 2024–25', 'Our campus', 'Our Chairman', 'Computer lessons', 'Annual celebration', 'Story time', 'Recognition day', 'Our school building'],
+    hi: ['SSC टॉपर्स 2024–25', 'हमारा कैंपस', 'हमारे चेयरमैन', 'कंप्यूटर कक्षाएँ', 'वार्षिक समारोह', 'कहानी का समय', 'सम्मान दिवस', 'हमारा स्कूल भवन'],
+    te: ['SSC టాపర్లు 2024–25', 'మా క్యాంపస్', 'మా చైర్మన్', 'కంప్యూటర్ తరగతులు', 'వార్షికోత్సవం', 'కథల సమయం', 'గుర్తింపు దినోత్సవం', 'మా పాఠశాల భవనం'],
+    ur: ['SSC ٹاپرز 2024–25', 'ہمارا کیمپس', 'ہمارے چیئرمین', 'کمپیوٹر کلاسیں', 'سالانہ جشن', 'کہانی کا وقت', 'اعزاز کا دن', 'ہماری اسکول کی عمارت']
+  };
+  let ang = reduce ? 0 : 200, target = 0, vel = 0, drag = false, moved = 0, lx = 0, lt = 0, hover = false, vis = true, front = -1, t0 = performance.now() + 900, tiltX = 0, tiltY = 0;
+  const setCap = (k, force) => {
+    if (k === front && !force) return; front = k;
+    const L = CAPS[document.documentElement.lang] || CAPS.en;
+    cap.classList.add('swap'); setTimeout(() => { if (k !== front) return; capN.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'); capT.textContent = L[k]; capT.dir = document.documentElement.lang === 'ur' ? 'rtl' : 'ltr'; cap.classList.remove('swap'); }, force ? 0 : 220);
+  };
+  new MutationObserver(() => setCap(front, true)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !vis) t0 = performance.now() + 900; vis = e.isIntersecting; }).observe(W);
+  W.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  W.addEventListener('pointerleave', () => { hover = false; t0 = performance.now(); tiltX = tiltY = 0; });
+  W.addEventListener('pointerdown', e => { drag = true; moved = 0; lx = e.clientX; lt = performance.now(); vel = 0; W.setPointerCapture(e.pointerId); });
+  W.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' && !drag) { const r = W.getBoundingClientRect(); tiltX = ((e.clientY - r.top) / r.height - .5) * -8; tiltY = ((e.clientX - r.left) / r.width - .5) * 10; }
+    if (!drag) return; const now = performance.now(), dx = e.clientX - lx; lx = e.clientX; moved += Math.abs(dx);
+    const d = dx * .32; ang += d; vel = d / Math.max(8, now - lt) * 16; lt = now;
+  });
+  const release = e => {
+    if (!drag) return; drag = false; t0 = performance.now() + 1200;
+    if (moved < 6) { // a tap: front card opens, side card comes to front
+      const el = document.elementFromPoint(e.clientX, e.clientY), f = el && el.closest('.hw-ring figure');
+      if (f) { const k = +f.style.getPropertyValue('--k'); if (k === front) { const t = document.querySelector(`[data-lightbox="${f.dataset.src}"]`); t && t.click(); } else { target = nearest(-k * step); } }
+      return;
+    }
+    target = Math.round((ang + vel * 12) / step) * step;
+  };
+  W.addEventListener('pointerup', release); W.addEventListener('pointercancel', () => { drag = false; target = Math.round(ang / step) * step; });
+  const nearest = a => { while (a - ang > 180) a -= 360; while (a - ang < -180) a += 360; return a; };
+  let rx = 0, ry = 0;
+  const tick = now => {
+    requestAnimationFrame(tick); if (!vis || document.hidden) return;
+    if (!drag) {
+      if (!reduce && !hover && now > t0 + DWELL) { target -= step; t0 = now; }
+      ang += (target - ang) * .075;
+    }
+    const p = reduce || hover || drag ? 0 : Math.max(0, Math.min(1, (now - t0) / DWELL)); bar.style.setProperty('--p', p.toFixed(3));
+    rx += (tiltX - rx) * .06; ry += (tiltY - ry) * .06;
+    ring.style.transform = `rotateX(${(-4 + rx).toFixed(2)}deg) rotateY(${(ang + ry).toFixed(2)}deg)`;
+    let best = 0, bv = -2;
+    figs.forEach((f, k) => {
+      let a = ((k * step + ang + ry) % 360 + 540) % 360 - 180, c = Math.cos(a * Math.PI / 180);
+      if (c > bv) { bv = c; best = k; }
+      f.style.filter = `brightness(${(.62 + .38 * Math.max(0, c)).toFixed(3)}) saturate(${(.75 + .25 * Math.max(0, c)).toFixed(3)})`;
+      f.style.setProperty('--g', (a / 90).toFixed(3)); f.style.setProperty('--f', Math.max(0, c).toFixed(3));
+    });
+    setCap(best);
+  };
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
