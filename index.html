@@ -822,6 +822,128 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
 .hw-ring figure.fit img:not(.bgi){object-fit:contain;position:relative;z-index:1}
 .hw-ring figure .bgi{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(16px) brightness(.85) saturate(1.1)}
 @media (max-width:720px){.bh-chair{padding:8px 18px 8px 8px;gap:12px}.bh-chair span{font-size:12.5px}}
+
+/* ===== v12: equal hero boxes, sharp wheel photos, poster page, updates board, where they go next ===== */
+.header .hcall{width:40px;height:40px;padding:0;border-radius:50%;place-items:center;flex-shrink:0;gap:0}
+.header .hcall svg{width:18px;height:18px}
+.header .hcall:hover svg{transform:none}
+@media (min-width:1081px){.header .hcall{display:grid}}
+@media (max-width:1240px){.nav{gap:2px}.nav a{padding:8px 7px;font-size:14.5px}.nav a::after{left:7px;right:7px}}
+/* hero: the text block and the photo box are the same size, with less space under the menu */
+.hwheel{height:clamp(380px,74vw,600px);min-height:0;perspective:none;border-radius:28px;overflow:hidden;isolation:isolate;background:radial-gradient(72% 56% at 50% 44%,rgba(201,154,62,.2),transparent 72%),linear-gradient(165deg,#fffdfa,#f2e9dd);border:1px solid var(--line);box-shadow:0 40px 80px -50px rgba(60,12,30,.45),inset 0 1px 0 #fff}
+html.dark .hwheel{background:radial-gradient(72% 56% at 50% 44%,rgba(201,154,62,.15),transparent 72%),linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border-color:rgba(255,255,255,.09);box-shadow:0 40px 80px -44px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07)}
+.hw-ring{left:50%;top:44%;--cw:clamp(190px,27vw,330px);width:var(--cw);height:calc(var(--cw) * 1.22);margin:calc(var(--cw) * -.61) 0 0 calc(var(--cw) / -2);--r:calc(var(--cw) * 2);transform:perspective(calc(var(--cw) * 5)) translateZ(calc(var(--r) * -1)) rotateX(-4deg)}
+@supports (container-type:size){.hwheel{container-type:size}.hw-ring{--cw:min(calc(60cqh / 1.22),60cqw)}}
+.hw-ring figure{transform:rotateY(calc(var(--k) * 30deg)) translateZ(var(--r));border-radius:20px}
+.hw-cap{bottom:5%;max-width:calc(100% - 28px)}
+.hw-cap span{overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.hw-ring{transform:perspective(calc(var(--cw) * 5)) translateZ(calc(var(--r) * -1))}}
+@media (min-width:1081px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,3.2vw,48px);align-items:stretch;min-height:0;padding:clamp(14px,2.2vh,26px) 0 104px}
+  .hero h1.brand-hero{margin:20px 0 22px}
+  .bh-name{font-size:clamp(44px,6.1vw,80px)}
+  .hwheel{height:auto;min-height:440px}
+  .scroll-cue{bottom:50px}
+  .fabric-hint{top:auto;bottom:64px}
+}
+@media (max-width:1080px){.hero .wrap{padding:24px 0 84px;gap:36px}}
+/* second page: the admissions poster */
+.ask{padding:56px 0 72px;background:var(--white)}
+.ask .head-row{margin-bottom:28px;align-items:center}
+.pp-actions{display:flex;gap:12px;flex-wrap:wrap;flex-shrink:0}
+.pp-call svg{width:17px;height:17px}
+.pp-call:hover svg{transform:none}
+.pp-frame{display:block;width:100%;max-width:min(100%,calc((100svh - 300px) * 1.5255));margin:0 auto;padding:0;border:0;border-radius:22px;overflow:hidden;background:#fff;cursor:zoom-in;aspect-ratio:1225/803;box-shadow:0 50px 90px -50px rgba(60,12,30,.55),0 0 0 1px var(--line)}
+.pp-frame img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:720px){.ask{padding:44px 0 56px}.pp-frame{border-radius:14px;max-width:100%}.pp-actions .btn{padding:11px 16px;font-size:14.5px}}
+/* updates and events billboard */
+.updates{background:var(--paper);overflow:hidden}
+.updates .head-row{margin-bottom:34px}
+.billboard{position:relative;max-width:980px;margin:0 auto;padding-top:40px}
+.bb-lamps{position:absolute;top:0;left:9%;right:9%;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.bb-lamps i{position:relative;width:58px;height:16px;border-radius:12px 12px 5px 5px;background:linear-gradient(#34476a,#14233a);box-shadow:0 6px 12px -6px rgba(0,0,0,.6)}
+.bb-lamps i::before{content:"";position:absolute;left:50%;top:14px;width:5px;height:28px;margin-left:-2.5px;border-radius:2px;background:#14233a}
+.bb-lamps i::after{content:"";position:absolute;left:50%;top:14px;width:250px;height:240px;transform:translateX(-50%);background:radial-gradient(60% 90% at 50% 0,rgba(255,214,140,.55),rgba(255,214,140,.12) 55%,transparent 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:0;transition:opacity .9s}
+.billboard.lit .bb-lamps i::after{opacity:.75;animation:bblamp .9s steps(1) 1}
+.billboard.lit .bb-lamps i:nth-child(2)::after{animation-delay:.18s}.billboard.lit .bb-lamps i:nth-child(3)::after{animation-delay:.36s}
+@keyframes bblamp{0%{opacity:0}20%{opacity:.75}35%{opacity:.1}55%{opacity:.75}70%{opacity:.25}85%{opacity:.75}}
+.bb-board{position:relative;border-radius:18px;padding:14px;background:linear-gradient(145deg,#24365a,#14233a);box-shadow:0 46px 80px -46px rgba(20,35,58,.7),inset 0 1px 0 rgba(255,255,255,.14)}
+.bb-board::before,.bb-board::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;background:#c99a3e}
+.bb-board::before{left:5px}.bb-board::after{right:5px}
+.bb-face{position:relative;min-height:340px;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,#fffdf8,#f5eee2)}
+.bb-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;background:linear-gradient(90deg,#6e1d38,#8c2c4d);color:#fff}
+.bb-label{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.bb-label i{width:9px;height:9px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 0 rgba(255,211,107,.7);animation:ping 2s infinite}
+.bb-date{font-size:13.5px;opacity:.88;text-align:end}
+.bb-list{list-style:none;margin:0;padding:6px 24px;flex:1}
+.bb-list li{display:flex;gap:18px;align-items:flex-start;padding:18px 0;border-bottom:1px dashed #e3d8c8}
+.bb-list li:last-child{border-bottom:0}
+.bb-when{flex-shrink:0;width:58px;border-radius:12px;overflow:hidden;text-align:center;background:#fff;box-shadow:0 0 0 1px #eadfce}
+.bb-when b{display:block;font-family:var(--serif);font-size:24px;line-height:1.3;color:#14233a}
+.bb-when span{display:block;background:#6e1d38;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 0}
+.bb-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a5a12;background:#f6e6c4;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.bb-list strong{display:block;font-family:var(--serif);font-size:20px;color:#14233a}
+.bb-list p{color:#5d6874;margin-top:4px}
+.bb-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:40px 24px}
+.bb-empty[hidden],.bb-list[hidden]{display:none}
+.bb-empty svg{width:54px;height:54px;color:#c99a3e;margin-bottom:4px}
+.bb-empty strong{font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);font-weight:600;color:#14233a}
+.bb-empty p{color:#5d6874;max-width:430px}
+.bb-ticker{background:#0c1424;color:#ffd36b;font-size:13px;font-weight:600;letter-spacing:.1em;white-space:nowrap;overflow:hidden;padding:10px 0}
+.bb-ticker div{display:inline-flex;animation:bbtick 32s linear infinite}
+.bb-ticker span{padding-inline-end:46px}
+.bb-ticker span::after{content:"\2726";margin-inline-start:46px;color:#c99a3e}
+@keyframes bbtick{to{transform:translateX(-50%)}}
+html[lang=ur] .bb-ticker div{animation-name:bbtickr}
+@keyframes bbtickr{to{transform:translateX(50%)}}
+.bb-legs{display:flex;justify-content:space-between;width:48%;height:74px;margin:0 auto;position:relative}
+.bb-legs i{width:18px;height:100%;background:linear-gradient(90deg,#14233a,#34476a 50%,#14233a);border-radius:0 0 3px 3px}
+.bb-legs::after{content:"";position:absolute;left:-14%;right:-14%;bottom:-6px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,35,58,.28),transparent)}
+html.dark .bb-board{background:linear-gradient(145deg,#33476a,#1b2840)}
+html.dark .bb-face{background:linear-gradient(180deg,#152036,#0f1828)}
+html.dark .bb-empty strong,html.dark .bb-list strong{color:#f2ede4}
+html.dark .bb-empty p,html.dark .bb-list p{color:#9eaab8}
+html.dark .bb-list li{border-color:#24314a}
+html.dark .bb-when{background:#16213a;box-shadow:0 0 0 1px #24314a}html.dark .bb-when b{color:#f2ede4}
+html.dark .bb-legs i,html.dark .bb-lamps i::before{background:linear-gradient(90deg,#1b2840,#3a5078 50%,#1b2840)}
+html.dark .bb-legs::after{background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+html[lang=ur] .bb-face{direction:rtl}
+@media (max-width:720px){.billboard{padding-top:32px}.bb-lamps{left:6%;right:6%}.bb-lamps i{width:42px}.bb-lamps i::after{width:150px;height:180px}.bb-board{padding:9px;border-radius:14px}.bb-face{min-height:300px}.bb-top{padding:12px 16px;flex-wrap:wrap;gap:6px}.bb-date{font-size:12.5px}.bb-legs{height:52px;width:56%}.bb-legs i{width:13px}.bb-list{padding:4px 16px}}
+/* toppers: faces from the clean photos */
+.t-face{flex-shrink:0;width:54px;height:54px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:zoom-in;background:#eee;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold);transition:transform .3s var(--ease)}
+.t-face:hover{transform:scale(1.08)}
+.t-face img{width:100%;height:100%;object-fit:cover;display:block}
+html.dark .t-face{box-shadow:0 0 0 2px #16213a,0 0 0 4px var(--gold)}
+@media (max-width:720px){.t-face{width:44px;height:44px}.topper .rank{width:36px;height:36px;font-size:13px}.topper{gap:12px}}
+/* where they go next */
+.alumni{background:linear-gradient(180deg,#ecc373,#e2b257)}
+.alumni .center-head{text-align:center;margin-bottom:46px}
+.alumni .kicker{color:#6e1d38}.alumni .kicker::before{background:#6e1d38}
+.alumni .h2{color:#1c140a}
+.alum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,30px)}
+.alum{display:flex;flex-direction:column;background:#f1d49a;border-radius:28px;overflow:hidden;box-shadow:0 34px 60px -42px rgba(70,40,5,.65)}
+.alum-photo{display:block;padding:0;border:0;cursor:zoom-in;aspect-ratio:5/4;overflow:hidden;background:#efe9df}
+.alum-photo img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform 1s var(--ease)}
+.alum:hover .alum-photo img{transform:scale(1.05)}
+.alum-txt{padding:22px 26px 28px}
+.alum-tag{display:inline-block;background:#1c140a;color:#f3cf7e;font-size:13.5px;font-weight:600;border-radius:999px;padding:5px 14px}
+.alum h3{font-size:clamp(21px,2.1vw,28px);color:#1c140a;margin:14px 0 8px}
+.alum-txt p{color:#4a3b22;font-size:15.5px}
+.alum-more{text-align:center;margin-top:34px}
+.alum-btn{background:transparent;border-color:#1c140a;color:#1c140a}
+.alum-btn:hover{background:#1c140a;color:#f3cf7e;transform:translateY(-2px)}
+html.dark .alumni{background:linear-gradient(180deg,#2b2213,#1c160c)}
+html.dark .alum{background:#3a2d15}
+html.dark .alumni .h2,html.dark .alum h3{color:#f6e7c8}
+html.dark .alum-txt p{color:#d9c7a3}
+html.dark .alum-tag{background:#f3cf7e;color:#1c140a}
+html.dark .alumni .kicker{color:var(--gold)}html.dark .alumni .kicker::before{background:var(--gold)}
+html.dark .alum-btn{border-color:#f3cf7e;color:#f3cf7e}
+@media (max-width:760px){.alum-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto}}
+/* gallery: room for the extra clean photos */
+.grid{grid-auto-flow:dense}
+html[lang=ur] .alum-txt{direction:rtl;text-align:right}
+.about-media .main img[src*="building"]{object-position:center 35%}
 </style>
 </head>
 <body>
@@ -864,12 +986,13 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
     </div>
     <button class="theme" aria-label="Switch to evening mode" title="Evening mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button class="sfx" aria-label="Turn interface sounds on" aria-pressed="false" title="Interface sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
-    <a class="btn btn-primary" href="tel:+917799779913">Call the Office</a>
+    <a class="btn btn-primary hcall" href="tel:+917799779913" aria-label="Call the Office" title="Call the Office"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>
     <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span><span></span></button>
   </div>
 </header>
 
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
+  <a href="#updates">Updates &amp; Events</a>
   <a href="#about">About</a>
   <a href="#film">Film</a>
   <a href="#academics">Academics</a>
@@ -909,8 +1032,8 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
       </div>
     </div>
     <div class="hwheel enter d3" aria-hidden="true">
-      <div class="hw-ring"><figure style="--k:0" data-src="images/toppers-2024-25.webp"><img src="images/toppers-2024-25.webp" alt="" draggable="false" style="object-position:center 8%"></figure><figure style="--k:1" class="fit" data-src="images/ten-years.webp"><img class="bgi" src="images/ten-years.webp" alt="" draggable="false"><img src="images/ten-years.webp" alt="" draggable="false" style="object-position:center"></figure><figure style="--k:2" data-src="images/campus-gate.webp"><img src="images/campus-gate.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:3" data-src="images/chairman.webp"><img src="images/chairman.webp" alt="" draggable="false" style="object-position:center 15%" loading="lazy"></figure><figure style="--k:4" data-src="images/computer-class.webp"><img src="images/computer-class.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:5" data-src="images/celebration.webp"><img src="images/celebration.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:6" data-src="images/storytime.webp"><img src="images/storytime.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:7" data-src="images/recognition.webp"><img src="images/recognition.webp" alt="" draggable="false" style="object-position:center 20%" loading="lazy"></figure><figure style="--k:8" data-src="images/campus.webp"><img src="images/campus.webp" alt="" draggable="false" style="object-position:center 45%" loading="lazy"></figure><figure style="--k:9" class="fit" data-src="images/admissions-open.webp"><img class="bgi" src="images/admissions-open.webp" alt="" draggable="false"><img src="images/admissions-open.webp" alt="" draggable="false" style="object-position:center"></figure></div>
-      <div class="hw-cap"><b>01 / 10</b><i></i><span>SSC toppers 2024–25</span></div>
+      <div class="hw-ring"><figure style="--k:0" data-src="images/topper-563.webp"><img src="images/topper-563.webp" alt="" draggable="false" style="object-position:center 30%"></figure><figure style="--k:1" data-src="images/topper-562.webp"><img src="images/topper-562.webp" alt="" draggable="false" style="object-position:center 30%"></figure><figure style="--k:2" data-src="images/topper-553.webp"><img src="images/topper-553.webp" alt="" draggable="false" style="object-position:center 30%"></figure><figure style="--k:3" data-src="images/state-toppers.webp"><img src="images/state-toppers.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:4" data-src="images/alum-ayesha.webp"><img src="images/alum-ayesha.webp" alt="" draggable="false" style="object-position:center 25%" loading="lazy"></figure><figure style="--k:5" data-src="images/alum-danish.webp"><img src="images/alum-danish.webp" alt="" draggable="false" style="object-position:center 25%" loading="lazy"></figure><figure style="--k:6" data-src="images/award-2.webp"><img src="images/award-2.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:7" data-src="images/chairman.webp"><img src="images/chairman.webp" alt="" draggable="false" style="object-position:center 15%" loading="lazy"></figure><figure style="--k:8" data-src="images/celebration.webp"><img src="images/celebration.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:9" data-src="images/story-1.webp"><img src="images/story-1.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:10" data-src="images/building.webp"><img src="images/building.webp" alt="" draggable="false" style="object-position:center 40%" loading="lazy"></figure><figure style="--k:11" data-src="images/family.webp"><img src="images/family.webp" alt="" draggable="false" style="object-position:center 45%" loading="lazy"></figure></div>
+      <div class="hw-cap"><b>01 / 12</b><i></i><span>Ahmedi Umaima Imtiyaz, 563</span></div>
       <div class="badge"><img src="images/crest.png" alt=""><div><strong>Brainbench</strong><span>Est. 2016</span></div></div>
     </div>
   </div>
@@ -928,6 +1051,51 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
   </div>
 </section>
 
+<section class="ask" id="ask">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <span class="kicker reveal">Admissions are open</span>
+        <h2 class="h2 reveal" style="--i:1">Ask us how.</h2>
+      </div>
+      <div class="pp-actions reveal" style="--i:2">
+        <a class="btn btn-primary" href="#admissions">Admissions Enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost pp-call" href="tel:+917799779913"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call 77997 79913</a>
+      </div>
+    </div>
+    <button class="pp-frame reveal zoom" style="--i:2" data-lightbox="images/poster-admissions.webp" data-caption="Admissions are open at Brainbench High School" aria-label="View the admissions poster larger">
+      <img src="images/poster-admissions.webp" alt="Brainbench High School poster: The world's best education we give. Ask us how. Our students in red blazers with the Chairman. Admissions are open. Shashab Gutta, Mahabubnagar. Cell 77997 79913." width="1225" height="803" loading="lazy">
+    </button>
+  </div>
+</section>
+
+<section class="updates pad" id="updates">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <span class="kicker reveal">Updates &amp; Events</span>
+        <h2 class="h2 reveal" style="--i:1">What's happening at Brainbench</h2>
+      </div>
+      <p class="lead reveal" style="--i:2">School events, holidays and announcements will be posted here.</p>
+    </div>
+    <div class="billboard reveal zoom" style="--i:2">
+      <div class="bb-lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="bb-board">
+        <div class="bb-face">
+          <div class="bb-top"><span class="bb-label"><i></i><span>Notice board</span></span><span class="bb-date"></span></div>
+          <ul class="bb-list" hidden></ul>
+          <div class="bb-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 14h3M8 17h6"/></svg>
+            <strong>No updates yet</strong>
+            <p>New events and announcements will appear here. Please check back soon.</p>
+          </div>
+          <div class="bb-ticker" aria-hidden="true"><div></div></div>
+        </div>
+      </div>
+      <div class="bb-legs" aria-hidden="true"><i></i><i></i></div>
+    </div>
+  </div>
+</section>
 
 <section class="film" id="film">
   <div class="wrap film-grid">
@@ -968,7 +1136,7 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
 <section class="about pad" id="about">
   <div class="wrap">
     <div class="about-media reveal left">
-      <div class="main wipe"><img src="images/campus.webp" alt="Brainbench High School building in Shashab Gutta, Mahabubnagar" loading="lazy"></div>
+      <div class="main wipe"><img src="images/building.webp" alt="Brainbench High School building in Shashab Gutta, Mahabubnagar" loading="lazy"></div>
       <div class="inset reveal zoom" style="--i:3"><div data-speed="-0.06" style="height:100%"><img src="images/campus-gate.webp" alt="School entrance and gate" loading="lazy"></div></div>
       <div class="since reveal" style="--i:4"><strong>2016</strong><span>Established</span></div>
     </div>
@@ -1035,7 +1203,7 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
     </div>
     <div class="stages">
       <article class="stage glow reveal" data-tilt style="--i:0">
-        <div class="stage-img"><img src="images/storytime.webp" alt="Young pupils watching a story lesson on a classroom screen" loading="lazy"><span class="stage-tag">Nursery – UKG</span></div>
+        <div class="stage-img"><img src="images/story-2.webp" alt="Young pupils watching a story lesson on a classroom screen" loading="lazy"><span class="stage-tag">Nursery – UKG</span></div>
         <div class="stage-body">
           <h3>Early Years</h3>
           <p>A warm first experience of school, built on stories, play and gentle routines.</p>
@@ -1043,7 +1211,7 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
         </div>
       </article>
       <article class="stage glow reveal" data-tilt style="--i:1">
-        <div class="stage-img"><img src="images/computer-class.webp" alt="Primary pupils in a computer lesson" loading="lazy"><span class="stage-tag">Class I – V</span></div>
+        <div class="stage-img"><img src="images/computer-1.webp" alt="Primary pupils in a computer lesson" loading="lazy"><span class="stage-tag">Class I – V</span></div>
         <div class="stage-body">
           <h3>Primary School</h3>
           <p>Strong foundations in languages, mathematics and science, taught with care.</p>
@@ -1051,7 +1219,7 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
         </div>
       </article>
       <article class="stage glow reveal" data-tilt style="--i:2">
-        <div class="stage-img"><img src="images/recognition.webp" alt="Students receiving recognition at a school ceremony" loading="lazy" style="object-position:center 20%"><span class="stage-tag">Class VI – X</span></div>
+        <div class="stage-img"><img src="images/award-2.webp" alt="Students receiving recognition at a school ceremony" loading="lazy" style="object-position:center 20%"><span class="stage-tag">Class VI – X</span></div>
         <div class="stage-body">
           <h3>High School</h3>
           <p>Focused preparation for the SSC board examinations, with a strong record of results.</p>
@@ -1069,15 +1237,30 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
       <h2 class="h2 reveal" style="--i:1">Proud of our SSC batch of 2024–25</h2>
       <p class="lead reveal" style="--i:2">Our students continue to achieve outstanding results in the SSC board examinations.</p>
       <div class="toppers">
-        <div class="topper glow reveal right" style="--i:3"><span class="rank">1st</span><div><strong>Ahmedi Umaima Imtiyaz</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="563">563</span><small>out of 600</small></div></div>
-        <div class="topper glow reveal right" style="--i:4"><span class="rank">2nd</span><div><strong>Mubasshira Aymen</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="562">562</span><small>out of 600</small></div></div>
-        <div class="topper glow reveal right" style="--i:5"><span class="rank">3rd</span><div><strong>Umme Aiman</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="553">553</span><small>out of 600</small></div></div>
+        <div class="topper glow reveal right" style="--i:3"><span class="rank">1st</span><button class="t-face" data-lightbox="images/topper-563.webp" data-caption="Ahmedi Umaima Imtiyaz, 563 out of 600, with the Chairman" aria-label="View photo of Ahmedi Umaima Imtiyaz"><img src="images/face-563.webp" alt="" width="144" height="144" loading="lazy"></button><div><strong>Ahmedi Umaima Imtiyaz</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="563">563</span><small>out of 600</small></div></div>
+        <div class="topper glow reveal right" style="--i:4"><span class="rank">2nd</span><button class="t-face" data-lightbox="images/topper-562.webp" data-caption="Mubasshira Aymen, 562 out of 600, with the Chairman" aria-label="View photo of Mubasshira Aymen"><img src="images/face-562.webp" alt="" width="144" height="144" loading="lazy"></button><div><strong>Mubasshira Aymen</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="562">562</span><small>out of 600</small></div></div>
+        <div class="topper glow reveal right" style="--i:5"><span class="rank">3rd</span><button class="t-face" data-lightbox="images/topper-553.webp" data-caption="Umme Aiman, 553 out of 600, with the Chairman" aria-label="View photo of Umme Aiman"><img src="images/face-553.webp" alt="" width="144" height="144" loading="lazy"></button><div><strong>Umme Aiman</strong><span>SSC 2024–25</span></div><div class="score"><span data-count="553">553</span><small>out of 600</small></div></div>
       </div>
       <p class="achieve-note reveal" style="--i:6">100% results in SSC, with more than 10 students scoring above 500.</p>
     </div>
     <button class="poster reveal zoom" data-tilt style="--i:2" data-lightbox="images/toppers-2024-25.webp" data-caption="Our SSC achievers, batch 2024–25" aria-label="View achievers poster larger">
       <img src="images/toppers-2024-25.webp" alt="Poster celebrating Brainbench SSC toppers of batch 2024–25" loading="lazy">
     </button>
+  </div>
+</section>
+
+<section class="alumni pad" id="next">
+  <div class="wrap">
+    <div class="center-head">
+      <span class="kicker reveal">Beyond Class X</span>
+      <h2 class="h2 reveal" style="--i:1">Where they go next</h2>
+    </div>
+    <div class="alum-grid">
+      <article class="alum reveal" style="--i:1"><button class="alum-photo" data-lightbox="images/alum-ayesha.webp" data-caption="Ahmed Ayesha Imtiyaz with the Chairman" aria-label="View photo of Ahmed Ayesha Imtiyaz larger"><img src="images/alum-ayesha.webp" alt="Ahmed Ayesha Imtiyaz in a doctor's coat, receiving an award from the Chairman" width="708" height="568" loading="lazy"></button><div class="alum-txt"><span class="alum-tag">Medicine</span><h3>Ahmed Ayesha Imtiyaz</h3><p>Dr V R K Medical College, Hyderabad</p></div></article>
+      <article class="alum reveal" style="--i:2"><button class="alum-photo" data-lightbox="images/alum-danish.webp" data-caption="Mohammed Quizer Danish with the Chairman" aria-label="View photo of Mohammed Quizer Danish larger"><img src="images/alum-danish.webp" alt="Mohammed Quizer Danish in a doctor's coat, receiving an award from the Chairman" width="708" height="624" loading="lazy"></button><div class="alum-txt"><span class="alum-tag">Medicine</span><h3>Mohammed Quizer Danish</h3><p>Government Medical College, Gadwal</p></div></article>
+      <article class="alum reveal" style="--i:3"><button class="alum-photo" data-lightbox="images/state-toppers.webp" data-caption="Our students, state toppers 2025–26" aria-label="View photo of our state toppers larger"><img src="images/state-toppers.webp" alt="Five students holding trophies beside the Chairman" width="636" height="520" loading="lazy"></button><div class="alum-txt"><span class="alum-tag">2025–26</span><h3>State toppers</h3><p>Our students, honoured among the state's best.</p></div></article>
+    </div>
+    <div class="alum-more reveal"><button class="btn alum-btn" data-lightbox="images/ten-years.webp" data-caption="10 years of academic excellence">See our 10-year poster</button></div>
   </div>
 </section>
 
@@ -1092,14 +1275,16 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
     </div>
     <div class="grid">
       <button class="tile t-tall reveal" style="--i:0" data-lightbox="images/celebration.webp" data-caption="Annual celebration"><img src="images/celebration.webp" alt="Students and Chairman at a school celebration" loading="lazy" style="object-position:center 30%"><span>Annual celebration</span></button>
-      <button class="tile t-wide reveal" style="--i:1" data-lightbox="images/storytime.webp" data-caption="Story time in the early years"><img src="images/storytime.webp" alt="Story lessons on classroom screens" loading="lazy"><span>Story time</span></button>
-      <button class="tile t-tall reveal" style="--i:2" data-lightbox="images/campus.webp" data-caption="Our school building"><img src="images/campus.webp" alt="Brainbench school building" loading="lazy"><span>Our campus</span></button>
-      <button class="tile reveal" style="--i:3" data-lightbox="images/computer-class.webp" data-caption="Computer lessons"><img src="images/computer-class.webp" alt="Pupils in a computer lesson" loading="lazy"><span>Computer lessons</span></button>
-      <button class="tile reveal" style="--i:4" data-lightbox="images/recognition.webp" data-caption="Recognition ceremony"><img src="images/recognition.webp" alt="Students receiving awards" loading="lazy" style="object-position:center 20%"><span>Recognition day</span></button>
-      <button hidden data-lightbox="images/ten-years.webp" data-caption="10 years of academic excellence"></button><button hidden data-lightbox="images/admissions-open.webp" data-caption="Our Brainbench family. Admissions are open"></button>
+      <button class="tile t-wide reveal" style="--i:1" data-lightbox="images/story-1.webp" data-caption="Story time in the early years"><img src="images/story-1.webp" alt="Young pupils watching a story lesson on the classroom screen" loading="lazy" style="object-position:center 12%"><span>Story time</span></button>
+      <button class="tile t-tall reveal" style="--i:2" data-lightbox="images/building.webp" data-caption="Our school building"><img src="images/building.webp" alt="Brainbench High School building" loading="lazy" style="object-position:center 40%"><span>Our campus</span></button>
+      <button class="tile reveal" style="--i:3" data-lightbox="images/computer-2.webp" data-caption="Computer lessons"><img src="images/computer-2.webp" alt="Pupils at a computer lesson" loading="lazy"><span>Computer lessons</span></button>
+      <button class="tile reveal" style="--i:4" data-lightbox="images/award-1.webp" data-caption="Recognition day"><img src="images/award-1.webp" alt="A student receiving an award from the Chairman" loading="lazy" style="object-position:center 25%"><span>Recognition day</span></button>
+      <button class="tile t-wide reveal" style="--i:5" data-lightbox="images/family.webp" data-caption="Our Brainbench family. Admissions are open"><img src="images/family.webp" alt="Brainbench students in red blazers with the Chairman" loading="lazy" style="object-position:center 40%"><span>Our Brainbench family</span></button>
+      <button class="tile reveal" style="--i:6" data-lightbox="images/story-2.webp" data-caption="Story time: The Honest Woodcutter"><img src="images/story-2.webp" alt="Pupils watching a story lesson" loading="lazy"><span>Story time</span></button>
+      <button class="tile reveal" style="--i:7" data-lightbox="images/award-2.webp" data-caption="Honouring our achievers"><img src="images/award-2.webp" alt="A student receiving flowers from the Chairman" loading="lazy" style="object-position:center 25%"><span>Honouring achievers</span></button>
     </div>
   </div>
-  <div class="ring-stage" aria-hidden="true"><div class="ring"><figure style="--k:0"><img src="images/celebration.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:1"><img src="images/storytime.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:2"><img src="images/campus.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:3"><img src="images/computer-class.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:4"><img src="images/recognition.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:5"><img src="images/chairman.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:6"><img src="images/toppers-2024-25.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:7"><img src="images/campus-gate.webp" alt="" loading="lazy" draggable="false"></figure></div><p class="ring-hint">Drag to spin</p></div>
+  <div class="ring-stage" aria-hidden="true"><div class="ring"><figure style="--k:0"><img src="images/celebration.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:1"><img src="images/story-1.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:2"><img src="images/building.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:3"><img src="images/computer-2.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:4"><img src="images/award-1.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:5"><img src="images/chairman.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:6"><img src="images/family.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:7"><img src="images/state-toppers.webp" alt="" loading="lazy" draggable="false"></figure></div><p class="ring-hint">Drag to spin</p></div>
 </section>
 
 <section class="admissions" id="admissions">
@@ -1192,7 +1377,7 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
   </div>
 </footer>
 
-<nav class="dots-nav" aria-label="Section navigation"><a href="#home" aria-label="Home"><span>Home</span></a><a href="#film" aria-label="Film"><span>Film</span></a><a href="#about" aria-label="About"><span>About</span></a><a href="#chairman" aria-label="Chairman"><span>Chairman</span></a><a href="#journey" aria-label="Journey"><span>Journey</span></a><a href="#academics" aria-label="Academics"><span>Academics</span></a><a href="#achievements" aria-label="Achievements"><span>Achievements</span></a><a href="#gallery" aria-label="School life"><span>School life</span></a><a href="#admissions" aria-label="Admissions"><span>Admissions</span></a><a href="#faq" aria-label="Questions"><span>Questions</span></a><a href="#contact" aria-label="Contact"><span>Contact</span></a></nav>
+<nav class="dots-nav" aria-label="Section navigation"><a href="#home" aria-label="Home"><span>Home</span></a><a href="#ask" aria-label="Admissions open"><span>Admissions open</span></a><a href="#updates" aria-label="Updates and events"><span>Updates &amp; events</span></a><a href="#film" aria-label="Film"><span>Film</span></a><a href="#about" aria-label="About"><span>About</span></a><a href="#chairman" aria-label="Chairman"><span>Chairman</span></a><a href="#journey" aria-label="Journey"><span>Journey</span></a><a href="#academics" aria-label="Academics"><span>Academics</span></a><a href="#achievements" aria-label="Achievements"><span>Achievements</span></a><a href="#next" aria-label="Where they go next"><span>Where they go next</span></a><a href="#gallery" aria-label="School life"><span>School life</span></a><a href="#admissions" aria-label="Admissions"><span>Admissions</span></a><a href="#faq" aria-label="Questions"><span>Questions</span></a><a href="#contact" aria-label="Contact"><span>Contact</span></a></nav>
 <div class="mbar"><a href="tel:+917799779913"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a><a href="#admissions"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>Enquire</a></div>
 <button class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
@@ -1824,6 +2009,10 @@ form:['معلومات بھیجیں','والدین کا نام','داخلے کے 
 faq:['سوالات','والدین کے لیے جوابات'],contact:['رابطہ','ہم سے ملیں یا کال کریں','داخلے، دورے یا کسی اور معلومات کے لیے اسکول آفس کو کال کریں یا کیمپس تشریف لائیں۔']}};
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const orig = new Map(), root = document.documentElement;
+  Object.assign(T.hi, {"ask": ["प्रवेश जारी हैं", "हमसे पूछिए, कैसे।"], "call": "कॉल करें 77997 79913", "updates": ["सूचनाएँ और कार्यक्रम", "ब्रेनबेंच में क्या हो रहा है", "स्कूल के कार्यक्रम, छुट्टियाँ और घोषणाएँ यहाँ दी जाएँगी।"], "board": ["सूचना पट्ट", "अभी कोई सूचना नहीं", "नए कार्यक्रम और घोषणाएँ यहाँ दिखाई देंगी। कृपया जल्द ही फिर देखें।"], "next": ["कक्षा 10 के बाद", "आगे वे कहाँ जाते हैं"], "navUp": "सूचनाएँ और कार्यक्रम", "alum": [["चिकित्सा", null, "डॉ. वी. आर. के. मेडिकल कॉलेज, हैदराबाद"], ["चिकित्सा", null, "गवर्नमेंट मेडिकल कॉलेज, गदवाल"], [null, "राज्य टॉपर्स", "हमारे विद्यार्थी, राज्य के सबसे अच्छे विद्यार्थियों में सम्मानित।"]], "more": "हमारा 10 साल का पोस्टर देखें"});
+  Object.assign(T.te, {"ask": ["ప్రవేశాలు ప్రారంభమయ్యాయి", "ఎలాగో మమ్మల్ని అడగండి."], "call": "కాల్ చేయండి 77997 79913", "updates": ["అప్‌డేట్‌లు & కార్యక్రమాలు", "బ్రెయిన్‌బెంచ్‌లో ఏం జరుగుతోంది", "పాఠశాల కార్యక్రమాలు, సెలవులు మరియు ప్రకటనలు ఇక్కడ ఉంటాయి."], "board": ["నోటీసు బోర్డు", "ఇంకా ఏ అప్‌డేట్‌లు లేవు", "కొత్త కార్యక్రమాలు మరియు ప్రకటనలు ఇక్కడ కనిపిస్తాయి. దయచేసి త్వరలో మళ్ళీ చూడండి."], "next": ["10వ తరగతి తర్వాత", "ఆ తర్వాత వారు ఎక్కడికి వెళ్తారు"], "navUp": "అప్‌డేట్‌లు & కార్యక్రమాలు", "alum": [["వైద్యం", null, "డా. వి.ఆర్.కె. మెడికల్ కాలేజ్, హైదరాబాద్"], ["వైద్యం", null, "ప్రభుత్వ వైద్య కళాశాల, గద్వాల్"], [null, "రాష్ట్ర టాపర్లు", "రాష్ట్రంలోని ఉత్తమ విద్యార్థులలో గౌరవం పొందిన మా విద్యార్థులు."]], "more": "మా 10 ఏళ్ల పోస్టర్ చూడండి"});
+  Object.assign(T.ur, {"ask": ["داخلے جاری ہیں", "ہم سے پوچھیے، کیسے۔"], "call": "کال کریں ⁦77997 79913⁩", "updates": ["اطلاعات اور تقریبات", "برین بینچ میں کیا ہو رہا ہے", "اسکول کی تقریبات، چھٹیاں اور اعلانات یہاں دیے جائیں گے۔"], "board": ["نوٹس بورڈ", "ابھی کوئی اطلاع نہیں", "نئی تقریبات اور اعلانات یہاں نظر آئیں گے۔ براہِ کرم جلد دوبارہ دیکھیں۔"], "next": ["دسویں کے بعد", "آگے وہ کہاں جاتے ہیں"], "navUp": "اطلاعات اور تقریبات", "alum": [["طب", null, "ڈاکٹر وی آر کے میڈیکل کالج، حیدرآباد"], ["طب", null, "گورنمنٹ میڈیکل کالج، گدوال"], [null, "ریاستی ٹاپرز", "ہمارے طلبہ، ریاست کے بہترین طلبہ میں اعزاز یافتہ۔"]], "more": "ہمارا 10 سالہ پوسٹر دیکھیں"});
+
   const keep = el => { if (!orig.has(el)) orig.set(el, { h: el.innerHTML, d: el.getAttribute('dir') }); };
   const firstText = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 3 }); return w.nextNode(); };
   const words = t => t.split(/\s+/).map((w, i) => `<span class="w"><span style="--wi:${i}">${w}</span></span>`).join(' ');
@@ -1858,9 +2047,12 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
     set($('.hero .bh-tag'), t.h1.join(' ')); { const c = $('.bh-chair small'); set(c, { hi: 'हमारे चेयरमैन', te: 'మా చైర్మన్', ur: 'ہمارے چیئرمین' }[l]); }
     set($('.hero-lead'), t.lead); set($('.hero-actions a:nth-child(1)'), t.b1, 'node'); set($('.hero-actions a:nth-child(2)'), t.b2);
     $$('.stat .face:not(.back) > span').forEach((e, i) => set(e, t.stats[i]));
-    ['film', 'about', 'chairman', 'journey', 'academics', 'achievements', 'gallery', 'faq', 'contact'].forEach(id => sec(id, t[id]));
+    ['ask', 'updates', 'film', 'about', 'chairman', 'journey', 'academics', 'achievements', 'next', 'gallery', 'faq', 'contact'].forEach(id => sec(id, t[id]));
     const ac = $('.adm-card'); set($('.h2', ac), t.adm[0], 'h2'); set($('.adm-card > div > p'), t.adm[1]);
     const f = $('#enquiry'); set($('h3', f), t.form[0]); $$('label > span', f).forEach((sp, i) => i < 4 && set(sp, t.form[i + 1], 'node')); set($('button[type=submit]', f), t.form[5], 'node');
+    set($('#ask .pp-actions .btn-primary'), t.b1, 'node'); set($('#ask .pp-call'), t.call, 'node'); set($('.mobile-nav a[href="#updates"]'), t.navUp);
+    set($('.bb-label > span'), t.board[0]); set($('.bb-empty strong'), t.board[1]); set($('.bb-empty p'), t.board[2]);
+    $$('#next .alum').forEach((a, i) => { const x = t.alum[i]; if (x[0]) set($('.alum-tag', a), x[0]); if (x[1]) set($('h3', a), x[1]); set($('.alum-txt p', a), x[2]); }); set($('#next .alum-btn'), t.more);
   };
   const lb = $('.lang-btn'), lm = $('.lang-menu');
   const tog = o => { lm.classList.toggle('open', o); lb.setAttribute('aria-expanded', o); if (o) { const f = lm.querySelector('button:not([hidden])'); f && f.focus(); } };
@@ -1880,16 +2072,16 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
   const cap = W.querySelector('.hw-cap'), capN = cap.querySelector('b'), capT = cap.querySelector('span'), bar = cap.querySelector('i');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, DWELL = 3200;
   const CAPS = {
-    en: ['SSC toppers 2024–25', '10 years of academic excellence', 'Our campus', 'Our Chairman', 'Computer lessons', 'Annual celebration', 'Story time', 'Recognition day', 'Our school building', 'Our Brainbench family'],
-    hi: ['SSC टॉपर्स 2024–25', '10 वर्षों की शैक्षणिक उत्कृष्टता', 'हमारा कैंपस', 'हमारे चेयरमैन', 'कंप्यूटर कक्षाएँ', 'वार्षिक समारोह', 'कहानी का समय', 'सम्मान दिवस', 'हमारा स्कूल भवन', 'हमारा ब्रेनबेंच परिवार'],
-    te: ['SSC టాపర్లు 2024–25', '10 సంవత్సరాల విద్యా నైపుణ్యం', 'మా క్యాంపస్', 'మా చైర్మన్', 'కంప్యూటర్ తరగతులు', 'వార్షికోత్సవం', 'కథల సమయం', 'గుర్తింపు దినోత్సవం', 'మా పాఠశాల భవనం', 'మా బ్రెయిన్‌బెంచ్ కుటుంబం'],
-    ur: ['SSC ٹاپرز 2024–25', 'تعلیمی فضیلت کے 10 سال', 'ہمارا کیمپس', 'ہمارے چیئرمین', 'کمپیوٹر کلاسیں', 'سالانہ جشن', 'کہانی کا وقت', 'اعزاز کا دن', 'ہماری اسکول کی عمارت', 'ہمارا برین بینچ خاندان']
+    en: ["Ahmedi Umaima Imtiyaz, 563", "Mubasshira Aymen, 562", "Umme Aiman, 553", "State toppers, 2025–26", "Ahmed Ayesha Imtiyaz, now in medicine", "Mohammed Quizer Danish, now in medicine", "Honouring our achievers", "Our Chairman", "Annual celebration", "Story time", "Our school building", "Our Brainbench family"],
+    hi: ["Ahmedi Umaima Imtiyaz, 563", "Mubasshira Aymen, 562", "Umme Aiman, 553", "राज्य टॉपर्स, 2025–26", "Ahmed Ayesha Imtiyaz, अब चिकित्सा की पढ़ाई में", "Mohammed Quizer Danish, अब चिकित्सा की पढ़ाई में", "हमारे होनहारों का सम्मान", "हमारे चेयरमैन", "वार्षिक समारोह", "कहानी का समय", "हमारा स्कूल भवन", "हमारा ब्रेनबेंच परिवार"],
+    te: ["Ahmedi Umaima Imtiyaz, 563", "Mubasshira Aymen, 562", "Umme Aiman, 553", "రాష్ట్ర టాపర్లు, 2025–26", "Ahmed Ayesha Imtiyaz, ఇప్పుడు వైద్య విద్యలో", "Mohammed Quizer Danish, ఇప్పుడు వైద్య విద్యలో", "మా ప్రతిభావంతులకు సన్మానం", "మా చైర్మన్", "వార్షికోత్సవం", "కథల సమయం", "మా పాఠశాల భవనం", "మా బ్రెయిన్‌బెంచ్ కుటుంబం"],
+    ur: ["Ahmedi Umaima Imtiyaz, 563", "Mubasshira Aymen, 562", "Umme Aiman, 553", "ریاستی ٹاپرز، ⁦2025–26⁩", "Ahmed Ayesha Imtiyaz، اب طب کی تعلیم میں", "Mohammed Quizer Danish، اب طب کی تعلیم میں", "ہمارے کامیاب طلبہ کا اعزاز", "ہمارے چیئرمین", "سالانہ جشن", "کہانی کا وقت", "ہماری اسکول کی عمارت", "ہمارا برین بینچ خاندان"]
   };
   let ang = reduce ? 0 : 200, target = 0, vel = 0, drag = false, moved = 0, lx = 0, lt = 0, hover = false, vis = true, front = -1, t0 = performance.now() + 900, tiltX = 0, tiltY = 0;
   const setCap = (k, force) => {
     if (k === front && !force) return; front = k;
     const L = CAPS[document.documentElement.lang] || CAPS.en;
-    cap.classList.add('swap'); setTimeout(() => { if (k !== front) return; capN.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'); capT.textContent = L[k]; capT.dir = document.documentElement.lang === 'ur' ? 'rtl' : 'ltr'; cap.classList.remove('swap'); }, force ? 0 : 220);
+    cap.classList.add('swap'); setTimeout(() => { if (k !== front) return; capN.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'); capT.textContent = L[k]; capT.dir = document.documentElement.lang === 'ur' && /[\u0600-\u06ff]/.test(L[k]) ? 'rtl' : 'ltr'; cap.classList.remove('swap'); }, force ? 0 : 220);
   };
   new MutationObserver(() => setCap(front, true)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !vis) t0 = performance.now() + 900; vis = e.isIntersecting; }).observe(W);
@@ -1921,7 +2113,7 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
     }
     const p = reduce || hover || drag ? 0 : Math.max(0, Math.min(1, (now - t0) / DWELL)); bar.style.setProperty('--p', p.toFixed(3));
     rx += (tiltX - rx) * .06; ry += (tiltY - ry) * .06;
-    ring.style.transform = `rotateX(${(-4 + rx).toFixed(2)}deg) rotateY(${(ang + ry).toFixed(2)}deg)`;
+    ring.style.transform = `perspective(calc(var(--cw) * 5)) translateZ(calc(var(--r) * -1)) rotateX(${(-4 + rx).toFixed(2)}deg) rotateY(${(ang + ry).toFixed(2)}deg)`;
     let best = 0, bv = -2;
     figs.forEach((f, k) => {
       let a = ((k * step + ang + ry) % 360 + 540) % 360 - 180, c = Math.cos(a * Math.PI / 180);
@@ -1939,6 +2131,39 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
   const n = document.querySelector('.bh-name'), sub = document.querySelector('.bh-sub'); if (!n || !sub) return;
   const fit = () => { sub.style.letterSpacing = '0px'; const chars = sub.textContent.length, extra = n.getBoundingClientRect().width - sub.getBoundingClientRect().width; sub.style.letterSpacing = Math.max(0, extra / (chars - 1)) + 'px'; sub.style.marginRight = '-' + Math.max(0, extra / (chars - 1)) + 'px'; };
   fit(); (document.fonts && document.fonts.ready || Promise.resolve()).then(fit); addEventListener('resize', fit);
+})();
+</script>
+<script>
+/* ===== Updates & Events board =====
+   To post a notice, add it to UPDATES (newest first); it appears on the board in place of "No updates yet".
+   Example: { date: '2026-12-20', tag: 'Event', title: 'Annual Day', text: 'Parents are welcome from 10 am.' }
+   tag, title and text can also be given per language: title: { en: 'Annual Day', hi: '…', te: '…', ur: '…' } */
+const UPDATES = [];
+(() => {
+  const board = document.querySelector('.billboard'); if (!board) return;
+  const root = document.documentElement, list = board.querySelector('.bb-list'), empty = board.querySelector('.bb-empty'), dateEl = board.querySelector('.bb-date'), tick = board.querySelector('.bb-ticker div');
+  const TICK = {
+    en: ['Brainbench High School', 'Together We Are Changing Lives', 'Admissions are open, Nursery to Class X', 'Shashab Gutta, Mahabubnagar'],
+    hi: ['ब्रेनबेंच हाई स्कूल', 'मिलकर हम ज़िंदगियाँ बदल रहे हैं', 'प्रवेश जारी हैं, नर्सरी से दसवीं कक्षा तक', 'शाशब गुट्टा, महबूबनगर'],
+    te: ['బ్రెయిన్‌బెంచ్ హై స్కూల్', 'కలిసి మనం జీవితాలను మారుస్తున్నాం', 'ప్రవేశాలు ప్రారంభం, నర్సరీ నుండి పదవ తరగతి వరకు', 'షాషబ్ గుట్ట, మహబూబ్‌నగర్'],
+    ur: ['برین بینچ ہائی اسکول', 'مل کر ہم زندگیاں بدل رہے ہیں', 'داخلے جاری ہیں، نرسری سے دسویں جماعت تک', 'شاشب گٹہ، محبوب نگر']
+  };
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const render = () => {
+    const l = TICK[root.lang] ? root.lang : 'en', loc = ({ en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ur: 'ur-IN' })[l] + '-u-nu-latn';
+    const pick = v => v && typeof v === 'object' ? (v[l] || v.en || '') : (v || '');
+    dateEl.textContent = new Date().toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const row = TICK[l].map(t => `<span>${esc(t)}</span>`).join(''); tick.innerHTML = row + row;
+    empty.hidden = UPDATES.length > 0; list.hidden = !UPDATES.length;
+    list.innerHTML = UPDATES.map(u => {
+      const d = u.date ? new Date(u.date + 'T00:00:00') : null, ok = d && !isNaN(d);
+      return `<li>${ok ? `<time class="bb-when" datetime="${esc(u.date)}"><b>${d.toLocaleDateString(loc, { day: 'numeric' })}</b><span>${esc(d.toLocaleDateString(loc, { month: 'short' }))}</span></time>` : ''}<div>${u.tag ? `<span class="bb-tag">${esc(pick(u.tag))}</span>` : ''}<strong>${esc(pick(u.title))}</strong>${u.text ? `<p>${esc(pick(u.text))}</p>` : ''}</div></li>`;
+    }).join('');
+  };
+  render();
+  new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['lang'] });
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { board.classList.add('lit'); o.disconnect(); } }, { threshold: .3 }).observe(board);
+  else board.classList.add('lit');
 })();
 </script>
 </body>
