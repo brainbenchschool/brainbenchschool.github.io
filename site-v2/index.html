@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brainbench High School</title>
-<meta name="claude:search" content="A complete school website for Brainbench High School, a Nursery to Class X school in Mahabubnagar. Visitors watch a short film in four languages, see SSC results and toppers, read the Chairman's message, browse school life and fill in an admission enquiry that opens in WhatsApp. It looks like a school notebook come to life: chalkboard scenes, polaroids on a notice board, red-pen marks, an admission slip and a visitor pass. Also a school homepage, landing page or prospectus.">
+<meta name="claude:search" content="A complete school website for Brainbench High School, a Nursery to Class X school in Mahabubnagar. Visitors watch a short film in four languages, see SSC results and toppers, read the Chairman's message, browse school life and fill in an admission enquiry that opens in WhatsApp. It looks like a school notebook come to life: chalkboard scenes, a turning 3D wheel of photo frames, polaroids on a notice board, red-pen marks, an admission slip and a visitor pass. Pages snap into place as you scroll. Also a school homepage, landing page or prospectus.">
 <meta name="description" content="Brainbench High School in Shashab Gutta, Mahabubnagar teaches children from Nursery to Class X. 100% SSC results since 2016. Admissions enquiries welcome.">
 <meta name="theme-color" content="#6e1d38">
 <meta property="og:title" content="Brainbench High School">
@@ -49,6 +49,8 @@
   </div>
 </header>
 
+<nav class="dots" aria-label="Pages"><a href="#top"><span>Home</span></a><a href="#story"><span>Our story</span></a><a href="#numbers"><span>At a glance</span></a><a href="#film"><span>Film</span></a><a href="#results"><span>Results</span></a><a href="#chairman"><span>Chairman</span></a><a href="#academics"><span>Academics</span></a><a href="#moments"><span>Moments</span></a><a href="#life"><span>Notice board</span></a><a href="#admissions"><span>Admissions</span></a><a href="#faq"><span>Questions</span></a><a href="#visit"><span>Visit</span></a></nav>
+
 <main id="main">
 
   <!-- ============ hero ============ -->
@@ -56,21 +58,26 @@
     <figure class="card c1"><i class="tape"></i><img src="img/toppers-2024-25.webp" alt="Poster of Brainbench's SSC 2024–25 toppers" style="object-position:center 6%"><figcaption>SSC 2024–25</figcaption></figure>
     <figure class="card c2"><i class="tape"></i><img src="img/campus-gate.webp" alt="The Brainbench school building and gate"><figcaption>Our campus</figcaption></figure>
     <figure class="card c3"><i class="tape"></i><img src="img/celebration.webp" alt="Students and the Chairman at the annual celebration" style="object-position:center 30%"><figcaption>Annual celebration</figcaption></figure>
+    <figure class="card c5"><i class="tape"></i><img src="img/award-1.webp" alt="A student receiving flowers from the Chairman on recognition day"><figcaption>Recognition day</figcaption></figure>
+    <figure class="card c6"><i class="tape"></i><img src="img/family.webp" alt="The whole school in red blazers, seated with the Chairman"><figcaption>The whole school</figcaption></figure>
+    <figure class="card c7"><i class="tape"></i><img src="img/fancy-dress.webp" alt="Young pupils in fancy dress holding flags"><figcaption>Fancy dress</figcaption></figure>
+    <figure class="card c8"><i class="tape"></i><img src="img/computer-2.webp" alt="Pupils in a computer lesson"><figcaption>Computer lessons</figcaption></figure>
     <figure class="card c4"><i class="tape"></i><img src="img/storytime.webp" alt="Story lessons on classroom screens"><figcaption>Story time</figcaption></figure>
     <div class="inner wrap">
       <img class="crest" src="img/crest.png" alt="" width="128" height="128">
       <h1><span class="t-display" aria-label="Brainbench"><span style="--i:0">B</span><span style="--i:1">r</span><span style="--i:2">a</span><span style="--i:3">i</span><span style="--i:4">n</span><span style="--i:5">b</span><span style="--i:6">e</span><span style="--i:7">n</span><span style="--i:8">c</span><span style="--i:9">h</span></span><span class="sub fade-in" style="--dl:.75s;display:block">High School</span></h1>
-      <p class="t-tagline fade-in" style="--dl:.95s">Together we are <span class="scribble">changing lives.<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9C40 3 80 12 120 6S180 3 197 8"/></svg></span></p>
+      <p class="slogan fade-in" style="--dl:.95s"><i aria-hidden="true"></i><span>Together We Are Changing Lives</span></p>
       <div class="btns fade-in" style="--dl:1.1s">
         <a class="btn btn-primary" href="#admissions">Admissions enquiry</a>
         <a class="btn btn-secondary" href="#film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch the film</a>
       </div>
       <p class="t-fine fade-in" style="--dl:1.25s">Nursery to Class X · Shashab Gutta, Mahabubnagar · Since 2016</p>
     </div>
+    <a class="cue" href="#story" aria-label="Scroll to the next page"><i></i></a>
   </section>
 
   <!-- ============ say ============ -->
-  <section class="scene say ruled" data-tone="cream" data-scene aria-label="About Brainbench">
+  <section class="scene say ruled" id="story" data-tone="cream" data-scene aria-label="About Brainbench">
     <div class="pin">
       <p class="t-say wrap-text" data-words>Since 2016, Brainbench has taught the children of Shashab Gutta, from their first day in Nursery to their Class X board exams. <mark-hl>Every student who sat the SSC passed.</mark-hl><sup class="fn"><a href="#fn1" aria-label="Footnote 1">1</a></sup></p>
     </div>
@@ -179,6 +186,38 @@
     </div>
   </section>
 
+  <!-- ============ moments: the wheel ============ -->
+  <section class="scene moments" id="moments" data-tone="ink" style="--steps:11" aria-label="Moments">
+    <div class="pin">
+      <div class="wrap mhead center">
+        <p class="t-eyebrow rv">Moments</p>
+        <h2 class="t-headline-s rv" style="--d:1;margin-top:10px">Ten years in frames.</h2>
+      </div>
+      <div class="wheel" aria-roledescription="carousel" aria-label="Moments from ten years at Brainbench">
+        <div class="ring">
+        <figure style="--k:0" data-src="img/topper-563.webp" data-caption="Ahmedi Umaima Imtiyaz, 563" tabindex="-1"><div class="ph"><img src="img/topper-563.webp" alt="Ahmedi Umaima Imtiyaz receiving flowers from the Chairman" loading="lazy" draggable="false"></div><figcaption>Ahmedi Umaima Imtiyaz, 563</figcaption></figure>
+        <figure style="--k:1" data-src="img/topper-562.webp" data-caption="Mubasshira Aymen, 562" tabindex="-1"><div class="ph"><img src="img/topper-562.webp" alt="Mubasshira Aymen receiving flowers from the Chairman" loading="lazy" draggable="false"></div><figcaption>Mubasshira Aymen, 562</figcaption></figure>
+        <figure style="--k:2" data-src="img/topper-553.webp" data-caption="Umme Aiman, 553" tabindex="-1"><div class="ph"><img src="img/topper-553.webp" alt="Umme Aiman receiving flowers from the Chairman" loading="lazy" draggable="false"></div><figcaption>Umme Aiman, 553</figcaption></figure>
+        <figure style="--k:3" data-src="img/state-toppers.webp" data-caption="State toppers, 2025–26" tabindex="-1"><div class="ph"><img src="img/state-toppers.webp" alt="Five students holding trophies beside the Chairman" loading="lazy" draggable="false"></div><figcaption>State toppers, 2025–26</figcaption></figure>
+        <figure style="--k:4" data-src="img/alum-ayesha.webp" data-caption="Ahmed Ayesha Imtiyaz, now in medicine" tabindex="-1"><div class="ph"><img src="img/alum-ayesha.webp" alt="Ahmed Ayesha Imtiyaz in a doctor's coat with the Chairman" loading="lazy" draggable="false"></div><figcaption>Ahmed Ayesha Imtiyaz, now in medicine</figcaption></figure>
+        <figure style="--k:5" data-src="img/alum-danish.webp" data-caption="Mohammed Quizer Danish, now in medicine" tabindex="-1"><div class="ph"><img src="img/alum-danish.webp" alt="Mohammed Quizer Danish in a doctor's coat with the Chairman" loading="lazy" draggable="false"></div><figcaption>Mohammed Quizer Danish, now in medicine</figcaption></figure>
+        <figure style="--k:6" data-src="img/award-2.webp" data-caption="Honouring our achievers" tabindex="-1"><div class="ph"><img src="img/award-2.webp" alt="A student in a white coat receiving flowers from the Chairman" loading="lazy" draggable="false"></div><figcaption>Honouring our achievers</figcaption></figure>
+        <figure style="--k:7" class="fit" data-src="img/ten-years.webp" data-caption="Ten years of academic excellence" tabindex="-1"><div class="ph"><img class="bgi" src="img/ten-years.webp" alt="" loading="lazy" draggable="false"><img class="fg" src="img/ten-years.webp" alt="The ten-year celebration poster" loading="lazy" draggable="false"></div><figcaption>Ten years of academic excellence</figcaption></figure>
+        <figure style="--k:8" data-src="img/chairman.webp" data-caption="Our Chairman" tabindex="-1"><div class="ph"><img src="img/chairman.webp" alt="Mohammed Imtiyaz Ahmed, Chairman" loading="lazy" draggable="false"></div><figcaption>Our Chairman</figcaption></figure>
+        <figure style="--k:9" data-src="img/celebration.webp" data-caption="Annual celebration" tabindex="-1"><div class="ph"><img src="img/celebration.webp" alt="The Chairman with young pupils in costumes" loading="lazy" draggable="false"></div><figcaption>Annual celebration</figcaption></figure>
+        <figure style="--k:10" data-src="img/story-2.webp" data-caption="Story time" tabindex="-1"><div class="ph"><img src="img/story-2.webp" alt="Pupils watching a story lesson on the classroom screen" loading="lazy" draggable="false"></div><figcaption>Story time</figcaption></figure>
+        <figure style="--k:11" class="fit" data-src="img/family.webp" data-caption="The Brainbench family" tabindex="-1"><div class="ph"><img class="bgi" src="img/family.webp" alt="" loading="lazy" draggable="false"><img class="fg" src="img/family.webp" alt="The whole school in red blazers with the Chairman" loading="lazy" draggable="false"></div><figcaption>The Brainbench family</figcaption></figure>
+        </div>
+      </div>
+      <div class="wbar">
+        <button class="icon-btn wprev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <p class="wcap" aria-live="polite"><b>01 / 12</b><span>Ahmedi Umaima Imtiyaz, 563</span></p>
+        <button class="icon-btn wnext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <p class="whint">Scroll to turn the wheel. Tap the front photo to see it larger.</p>
+    </div>
+  </section>
+
   <!-- ============ life ============ -->
   <section class="scene life" id="life" data-tone="forest" data-scene>
     <div class="pin">
@@ -187,16 +226,18 @@
           <p class="t-eyebrow rv">Notice board</p>
           <h2 class="t-headline rv" style="--d:1;margin-top:14px">Life at Brainbench.</h2>
         </div>
-        <div class="tnav"><button class="icon-btn prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button class="icon-btn next" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+        <div class="tnav"><button class="icon-btn tprev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button class="icon-btn tnext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
       </div>
       <div class="track" tabindex="0" aria-label="School life photos">
         <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/celebration.webp" data-caption="Annual celebration" aria-label="View Annual celebration larger"><img src="img/celebration.webp" alt="Students and the Chairman at the annual celebration" loading="lazy"></button><figcaption>Annual celebration</figcaption></figure>
-        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/admissions-open.webp" data-caption="The whole Brainbench family" aria-label="View whole-school photo larger"><img src="img/admissions-open.webp" alt="The whole school, in red blazers, seated with the Chairman" loading="lazy"></button><figcaption>The whole school</figcaption></figure>
-        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/storytime.webp" data-caption="Story time in the early years" aria-label="View Story time larger"><img src="img/storytime.webp" alt="Story lessons on classroom screens" loading="lazy"></button><figcaption>Story time</figcaption></figure>
-        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/computer-class.webp" data-caption="Computer lessons" aria-label="View Computer lessons larger"><img src="img/computer-class.webp" alt="Pupils in a computer lesson" loading="lazy"></button><figcaption>Computer lessons</figcaption></figure>
-        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/recognition.webp" data-caption="Recognition day" aria-label="View Recognition day larger"><img src="img/recognition.webp" alt="Students receiving awards" loading="lazy"></button><figcaption>Recognition day</figcaption></figure>
-        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/campus.webp" data-caption="Our school building" aria-label="View Our campus larger"><img src="img/campus.webp" alt="The Brainbench school building" loading="lazy"></button><figcaption>Our campus</figcaption></figure>
-        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/ten-years.webp" data-caption="Ten years of academic excellence" aria-label="View the ten-year poster larger"><img src="img/ten-years.webp" alt="Poster celebrating ten years of Brainbench" loading="lazy"></button><figcaption>Ten years</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/family.webp" data-caption="The whole school" aria-label="View The whole school larger"><img src="img/family.webp" alt="The whole school, in red blazers, seated with the Chairman" loading="lazy"></button><figcaption>The whole school</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/fancy-dress.webp" data-caption="Fancy dress" aria-label="View Fancy dress larger"><img src="img/fancy-dress.webp" alt="Young pupils in fancy dress holding flags" loading="lazy"></button><figcaption>Fancy dress</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/story-1.webp" data-caption="Story time" aria-label="View Story time larger"><img src="img/story-1.webp" alt="Pupils watching a story lesson on the classroom screen" loading="lazy"></button><figcaption>Story time</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/computer-2.webp" data-caption="Computer lessons" aria-label="View Computer lessons larger"><img src="img/computer-2.webp" alt="Pupils in a computer lesson" loading="lazy"></button><figcaption>Computer lessons</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/award-1.webp" data-caption="Recognition day" aria-label="View Recognition day larger"><img src="img/award-1.webp" alt="A student receiving flowers from the Chairman" loading="lazy"></button><figcaption>Recognition day</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/building.webp" data-caption="Our school building" aria-label="View Our school building larger"><img src="img/building.webp" alt="The Brainbench school building with its banner" loading="lazy"></button><figcaption>Our school building</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/campus-gate.webp" data-caption="The school gate" aria-label="View The school gate larger"><img src="img/campus-gate.webp" alt="The Brainbench school gate" loading="lazy"></button><figcaption>The school gate</figcaption></figure>
+        <figure class="ph"><i class="tack"></i><button class="zoom" data-src="img/ten-years.webp" data-caption="Ten years" aria-label="View Ten years larger"><img src="img/ten-years.webp" alt="Poster celebrating ten years of Brainbench" loading="lazy"></button><figcaption>Ten years</figcaption></figure>
       </div>
     </div>
   </section>
@@ -291,12 +332,13 @@
 <footer class="footer" data-tone="cream">
   <div class="wrap">
     <div class="top">
-      <p class="word">Brainbench<small>High School · Since 2016</small><span class="bye">See you at school!</span></p>
+      <p class="word">Brainbench<small>High School · Since 2016</small><em class="fslogan"><i aria-hidden="true"></i>Together We Are Changing Lives</em><span class="bye">See you at school!</span></p>
       <nav aria-label="More">
         <a href="#numbers">About</a><a href="#admissions">Admissions</a>
         <a href="#film">Watch the film</a><a href="#faq">Questions</a>
         <a href="#results">Results</a><a href="#visit">Visit</a>
-        <a href="#chairman">Chairman's message</a><a href="tel:+917799779913">Call the office</a>
+        <a href="#chairman">Chairman's message</a><a href="#moments">Moments</a>
+        <a href="#life">Notice board</a><a href="tel:+917799779913">Call the office</a>
       </nav>
       <div class="qr"><img src="img/qr.png" alt="QR code for brainbenchschool.com" loading="lazy"><span>Scan to open brainbenchschool.com on another phone.</span></div>
     </div>

@@ -1,6 +1,8 @@
 /* Brainbench High School: behaviour.
-   One rAF loop reads scroll position and writes everything that depends on it (tone, pinned scenes, nav);
-   IntersectionObservers only start things once. Reduced motion is read from <html class="reduced">. */
+   Layout is measured once (and again on resize); the scroll loop then reads only scrollY, so nothing forces layout while
+   you scroll. Moving parts (the notice board, the wheel, the hero frames) ease toward where the scroll says they should be,
+   which is what makes them glide. Snap points for the magnetic pages are laid down from the same measurements.
+   Reduced motion is read from <html class="reduced">. */
 (() => {
   const root = document.documentElement, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const reduced = root.classList.contains('reduced'), touch = root.classList.contains('touch');
@@ -24,49 +26,152 @@
     walk(p, false);
   });
 
-  /* ---------- the scroll loop ---------- */
-  const tones = $$('[data-tone]').filter(n => n !== root), nav = $('#nav'), mbar = $('.mbar');
-  const say = $('.say'), sayWords = say ? $$('.w', say) : [];
-  const life = $('.life'), track = life && $('.track', life);
-  const links = $$('.nav-links a'), ids = links.map(a => a.getAttribute('href').slice(1));
-  const hero = $('.hero'), cards = $$('.hero .card'), pencil = $('.pencil');
-  const mark = say && $('mark-hl', say), lastHl = sayWords.reduce((m, w, i) => w.classList.contains('hl') ? i : m, -1);
+  /* ---------- the parts the scroll loop drives ---------- */
+  const nav = $('#nav'), mbar = $('.mbar'), pencil = $('.pencil'), adm = $('#admissions');
+  const scenes = $$('main > section[data-tone], footer[data-tone]');
+  const links = $$('.nav-links a, .dots a');
+  const hero = $('.hero'), cards = $$('.hero .card');
+  const say = $('.say'), sayWords = say ? $$('.w', say) : [], mark = say && $('mark-hl', say);
+  const lastHl = sayWords.reduce((m, w, i) => w.classList.contains('hl') ? i : m, -1);
   if (mark && reduced) mark.classList.add('lit');
-  let lastY = scrollY, ticking = false, tone = root.dataset.tone;
-  function frame() {
-    ticking = false;
-    const vh = innerHeight, mid = vh * .5, y = scrollY;
-    // tone: the section across the middle of the screen colours the whole page
-    const band = tones.find(t => { const r = t.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
-    if (band && band.dataset.tone !== tone) { tone = band.dataset.tone; root.dataset.tone = tone; }
-    // nav: links tuck away while reading down, come back on the way up
+  const life = $('.life'), track = life && $('.track', life), photos = track ? $$('.ph', track) : [];
+  const wheel = $('.moments'), ring = wheel && $('.ring', wheel), frames = ring ? $$('figure', ring) : [];
+  const N = frames.length, STEP = N ? 360 / N : 0;
+
+  /* ---------- measurements: on load and resize, never while scrolling ---------- */
+  const M = { vh: innerHeight, max: 1, secs: [], say: null, life: null, wheel: null, adm: null };
+  function measure() {
+    const y0 = scrollY, top = el => el.getBoundingClientRect().top + y0, vh = innerHeight;
+    M.vh = vh; M.max = Math.max(1, root.scrollHeight - vh);
+    M.secs = scenes.map(el => ({ el, tone: el.dataset.tone, id: el.id, top: top(el), h: el.offsetHeight }));
+    M.say = say ? { top: top(say), h: say.offsetHeight } : null;
+    M.adm = adm ? { top: top(adm), h: adm.offsetHeight } : null;
+    M.wheel = wheel && !reduced ? { top: top(wheel), h: wheel.offsetHeight } : null;
+    if (life && track && !reduced) {
+      const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0, tl = track.getBoundingClientRect().left;
+      const max = Math.max(0, track.scrollWidth - innerWidth + pad);
+      M.life = { top: top(life), h: life.offsetHeight, max, stops: photos.map(ph => max ? clamp01((ph.getBoundingClientRect().left - tl - pad) / max) : 0) };
+    } else M.life = null;
+    buildSnaps(); kick();
+  }
+
+  /* ---------- magnetic pages ---------- */
+  const snapBox = document.createElement('div'); snapBox.className = 'snaps'; snapBox.setAttribute('aria-hidden', 'true'); document.body.append(snapBox);
+  function buildSnaps() {
+    const vh = M.vh, max = M.max, pts = [];
+    const add = (y, pri) => pts.push({ y: Math.round(Math.max(0, Math.min(max, y))), pri });
+    M.secs.forEach(s => {
+      const el = s.el, run = s.h - vh;
+      if (el === say) { add(s.top, 2); if (!reduced) add(s.top + s.h - vh * 1.25, 1); return; }        // dim sentence, then fully lit
+      if (el === wheel && M.wheel) { for (let k = 0; k < N; k++) add(s.top + run * k / (N - 1), k ? 1 : 2); return; } // one stop per frame
+      if (el === life && M.life) { add(s.top, 2); M.life.stops.forEach(p => add(s.top + p * run, 1)); add(s.top + run, 1); return; } // one stop per photo
+      const pad = parseFloat(getComputedStyle(el).paddingTop) || 0, start = s.top - Math.max(0, 100 - pad);
+      add(start, 2);
+      const end = s.top + s.h - vh;                                                                        // tall scenes: a page at a time
+      if (end > start + vh * .2) { const n = Math.ceil((end - start) / (vh * .86)); for (let k = 1; k <= n; k++) add(start + (end - start) * k / n, 1); }
+    });
+    add(max, 1);
+    pts.sort((a, b) => a.y - b.y);
+    const out = [];
+    pts.forEach(p => { const last = out[out.length - 1]; if (last && p.y - last.y < vh * .2) { if (p.pri > last.pri) out[out.length - 1] = p; } else out.push(p); });
+    snapBox.innerHTML = out.map(p => `<i style="top:${p.y}px"></i>`).join('');
+    root.classList.add('snap');
+  }
+  // typing in the admission slip never fights the magnet (the keyboard moves the page on phones)
+  const form = $('#enquiry');
+  if (form) {
+    form.addEventListener('focusin', () => root.classList.add('free'));
+    form.addEventListener('focusout', e => { if (!form.contains(e.relatedTarget)) root.classList.remove('free'); });
+  }
+
+  /* ---------- the scroll loop ---------- */
+  let raf = 0, lastT = 0, lastY = scrollY, tone = root.dataset.tone, lastOn = null, curX = 0, curA = 0, front = -1, heroPx = null;
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const near = (box, y, vh) => box && y + vh * 2 > box.top && y - vh < box.top + box.h;
+  function tick(t) {
+    raf = 0;
+    const dt = lastT ? Math.min(64, t - lastT) : 16, ease = 1 - Math.exp(-dt / 70); lastT = t;
+    const y = scrollY, vh = M.vh, mid = y + vh * .5; let moving = false;
+    // tone: the scene across the middle of the screen colours the whole page
+    const s = M.secs.find(s => s.top <= mid && s.top + s.h > mid);
+    if (s && s.tone !== tone) { tone = s.tone; root.dataset.tone = tone; }
+    const on = s ? s.id : '';
+    if (on !== lastOn) { lastOn = on; links.forEach(a => a.getAttribute('href') === '#' + on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
+    // nav tucks away while reading down, returns on the way up
     if (y > 240 && y > lastY + 4) nav.classList.add('is-min'); else if (y < lastY - 4 || y < 240) nav.classList.remove('is-min');
     lastY = y;
-    let on = ''; ids.forEach(id => { const el = document.getElementById(id); if (!el) return; const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) on = id; });
-    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + on));
-    if (mbar) mbar.classList.toggle('show', y > vh * .8 && !isIn('#admissions', vh));
-    if (pencil) pencil.style.setProperty('--p', clamp01(y / Math.max(1, root.scrollHeight - vh)).toFixed(4));
-    if (reduced) return;
-    // hero: photographs drift apart as the page leaves
-    if (hero && y < vh * 1.2) cards.forEach((c, i) => { const s = i % 2 ? 1 : -1; c.style.setProperty('--px', (s * y * .18).toFixed(1) + 'px'); c.style.setProperty('--py', (-y * (.12 + i * .05)).toFixed(1) + 'px'); });
-    // say: light the sentence word by word
-    if (say) { const r = say.getBoundingClientRect(), p = clamp01((-r.top + vh * .15) / (r.height - vh * 1.1)); const n = Math.round(p * sayWords.length); sayWords.forEach((w, i) => w.classList.toggle('on', i < n)); if (mark) mark.classList.toggle('lit', n > lastHl); }
-    // life: the row of photographs slides sideways while the page scrolls down
-    if (life && track && !touch) { const r = life.getBoundingClientRect(), p = clamp01(-r.top / (r.height - vh)); const max = track.scrollWidth - innerWidth + parseFloat(getComputedStyle(track).paddingLeft); track.style.setProperty('--tx', (-p * Math.max(0, max)).toFixed(1) + 'px'); }
+    if (mbar) mbar.classList.toggle('show', y > vh * .8 && !(M.adm && M.adm.top < y + vh && M.adm.top + M.adm.h > y));
+    if (pencil) pencil.style.setProperty('--p', clamp01(y / M.max).toFixed(4));
+    if (!reduced) {
+      // hero: frames drift apart as the page leaves
+      if (hero && y < vh * 1.4) {
+        if (heroPx === null) heroPx = y;
+        heroPx += (y - heroPx) * ease; if (Math.abs(y - heroPx) > .3) moving = true; else heroPx = y;
+        cards.forEach((c, i) => { const sg = i % 2 ? 1 : -1; c.style.setProperty('--px', (sg * heroPx * .18).toFixed(1) + 'px'); c.style.setProperty('--py', (-heroPx * (.12 + (i % 4) * .05)).toFixed(1) + 'px'); });
+      }
+      // say: light the sentence word by word, then the highlighter
+      if (M.say && near(M.say, y, vh)) {
+        const p = clamp01((y - M.say.top + vh * .15) / (M.say.h - vh * 1.1)), n = Math.round(p * sayWords.length);
+        sayWords.forEach((w, i) => w.classList.toggle('on', i < n)); if (mark) mark.classList.toggle('lit', n > lastHl);
+      }
+      // notice board: the row glides sideways while the page scrolls down
+      if (M.life) {
+        const L = M.life, target = -clamp01((y - L.top) / Math.max(1, L.h - vh)) * L.max;
+        if (near(L, y, vh)) { curX += (target - curX) * ease; if (Math.abs(target - curX) > .25) moving = true; else curX = target; } else curX = target;
+        track.style.transform = `translate3d(${curX.toFixed(2)}px,0,0)`;
+      }
+      // moments: the wheel turns one frame per stop
+      if (M.wheel) {
+        const W = M.wheel, target = -clamp01((y - W.top) / Math.max(1, W.h - vh)) * (N - 1) * STEP;
+        if (near(W, y, vh)) { curA += (target - curA) * ease; if (Math.abs(target - curA) > .02) moving = true; else curA = target; } else curA = target;
+        turn();
+      }
+    }
+    if (moving) kick(); else lastT = 0;
   }
-  const isIn = (q, vh) => { const el = $(q); if (!el) return false; const r = el.getBoundingClientRect(); return r.top < vh && r.bottom > 0; };
-  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
-  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); frame();
+  addEventListener('scroll', kick, { passive: true });
+  let rz = 0; const remeasure = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(measure); };
+  addEventListener('resize', remeasure); addEventListener('load', remeasure);
+  if (document.fonts) document.fonts.ready.then(remeasure);
+  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe($('main'));
+  measure();
 
-  /* ---------- hero: cards follow the pointer, a little ---------- */
+  /* ---------- the wheel ---------- */
+  const wcapN = wheel && $('.wcap b', wheel), wcapT = wheel && $('.wcap span', wheel);
+  function turn() {
+    if (!ring) return;
+    ring.style.setProperty('--a', curA.toFixed(3) + 'deg');
+    frames.forEach((f, k) => { let d = ((k * STEP + curA) % 360 + 540) % 360 - 180; f.style.setProperty('--dim', (Math.min(1, Math.abs(d) / 95) * .62).toFixed(3)); });
+    const k = ((Math.round(-curA / STEP) % N) + N) % N;
+    if (k !== front) {
+      front = k; frames.forEach((f, i) => { f.classList.toggle('front', i === k); f.tabIndex = i === k ? 0 : -1; });
+      wcapN.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'); wcapT.textContent = frames[k].dataset.caption;
+    }
+  }
+  const goFrame = k => {
+    k = Math.max(0, Math.min(N - 1, k));
+    if (M.wheel) scrollTo({ top: M.wheel.top + (M.wheel.h - M.vh) * k / (N - 1), behavior: reduced ? 'auto' : 'smooth' });
+    else { curA = -k * STEP; turn(); }                                                                 // reduced motion: no pinned scroll, just turn
+  };
+  if (ring) {
+    turn();
+    frames.forEach((f, k) => {
+      f.addEventListener('click', () => k === front ? openLb(f.dataset.src, f.dataset.caption, f) : goFrame(k));
+      f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(f.dataset.src, f.dataset.caption, f); } });
+    });
+    $('.wprev', wheel).addEventListener('click', () => goFrame(front - 1));
+    $('.wnext', wheel).addEventListener('click', () => goFrame(front + 1));
+    wheel.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); goFrame(front + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); goFrame(front - 1); } });
+  }
+
+  /* ---------- hero: frames follow the pointer, a little ---------- */
   if (hero && !reduced && !touch) {
-    let tx = 0, ty = 0, mx = 0, my = 0, raf = 0;
-    const step = () => { mx += (tx - mx) * .08; my += (ty - my) * .08; hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--my', my.toFixed(3)); raf = Math.abs(tx - mx) + Math.abs(ty - my) > .001 ? requestAnimationFrame(step) : 0; };
-    hero.addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; if (!raf) raf = requestAnimationFrame(step); });
-    cards.forEach(c => c.style.transition = 'transform .12s linear');
+    let tx = 0, ty = 0, mx = 0, my = 0, praf = 0;
+    const step = () => { mx += (tx - mx) * .08; my += (ty - my) * .08; hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--my', my.toFixed(3)); praf = Math.abs(tx - mx) + Math.abs(ty - my) > .001 ? requestAnimationFrame(step) : 0; };
+    hero.addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; if (!praf) praf = requestAnimationFrame(step); });
   }
   // glass rim turns toward the pointer
-  if (!touch) addEventListener('pointermove', e => { const b = $('.nav .bar').getBoundingClientRect(); const a = Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI + 90; root.style.setProperty('--spec', a.toFixed(0) + 'deg'); }, { passive: true });
+  if (!touch) { const bar = $('.nav .bar'); addEventListener('pointermove', e => { const b = bar.getBoundingClientRect(); const a = Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI + 90; root.style.setProperty('--spec', a.toFixed(0) + 'deg'); }, { passive: true }); }
 
   /* ---------- arrivals ---------- */
   const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
@@ -115,15 +220,16 @@
     new IntersectionObserver(([e]) => { if (!e.isIntersecting && !v.paused) v.pause(); }, { threshold: .25 }).observe(v);
   }
 
-  /* ---------- lightbox ---------- */
+  /* ---------- lightbox: grows from the photo that opened it ---------- */
   const lb = $('.lb'), lbImg = $('img', lb), lbCap = $('p', lb); let opener = null;
-  const close = () => { lb.classList.remove('open'); setTimeout(() => { lb.hidden = true; }, 320); opener && opener.focus(); };
-  $$('.zoom[data-src]').forEach(b => b.addEventListener('click', () => {
-    const r = b.getBoundingClientRect(); opener = b;
+  function openLb(src, caption, from) {
+    const r = from.getBoundingClientRect(); opener = from;
     lb.style.setProperty('--ox', (r.left + r.width / 2) / innerWidth * 100 + '%'); lb.style.setProperty('--oy', (r.top + r.height / 2) / innerHeight * 100 + '%');
-    lbImg.src = b.dataset.src; lbImg.alt = b.dataset.caption || ''; lbCap.textContent = b.dataset.caption || '';
-    lb.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('open'))); $('.x', lb).focus();
-  }));
+    lbImg.src = src; lbImg.alt = caption || ''; lbCap.textContent = caption || '';
+    lb.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('open'))); $('.x', lb).focus({ preventScroll: true });
+  }
+  const close = () => { lb.classList.remove('open'); setTimeout(() => { lb.hidden = true; }, 320); opener && opener.focus({ preventScroll: true }); };
+  $$('.zoom[data-src]').forEach(b => b.addEventListener('click', () => openLb(b.dataset.src, b.dataset.caption, b)));
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.x')) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
 
@@ -161,10 +267,17 @@
     $$('input,select,textarea', f).forEach(el => el.addEventListener('input', () => { el.classList.remove('bad'); el.removeAttribute('aria-invalid'); if (!ready.hidden) back(); }));
   }
 
-  /* ---------- notice board: buttons and arrow keys when the row scrolls by hand ---------- */
+  /* ---------- notice board: buttons and arrow keys step one photo ---------- */
   if (track) {
-    const step = d => { const ph = $('.ph', track), w = ph ? ph.getBoundingClientRect().width + 34 : 300; track.scrollBy({ left: d * w, behavior: reduced ? 'auto' : 'smooth' }); };
-    $('.tnav .prev').addEventListener('click', () => step(-1)); $('.tnav .next').addEventListener('click', () => step(1));
+    const step = d => {
+      if (M.life) {                                                                                       // pinned: move the page to the next photo's stop
+        const L = M.life, run = L.h - M.vh, p = clamp01((scrollY - L.top) / Math.max(1, run));
+        let i = 0; L.stops.forEach((v, j) => { if (Math.abs(v - p) < Math.abs(L.stops[i] - p)) i = j; });
+        const j = Math.max(0, Math.min(L.stops.length - 1, i + d));
+        scrollTo({ top: L.top + L.stops[j] * run, behavior: 'smooth' });
+      } else { const ph = $('.ph', track), w = ph ? ph.getBoundingClientRect().width + 34 : 300; track.scrollBy({ left: d * w, behavior: 'auto' }); }
+    };
+    $('.tnav .tprev').addEventListener('click', () => step(-1)); $('.tnav .tnext').addEventListener('click', () => step(1));
     track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
   }
 })();
