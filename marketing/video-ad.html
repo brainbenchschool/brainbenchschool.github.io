@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brainbench High School: video ad (1080×1920)</title>
+<style>
+@font-face{font-family:Newsreader;src:url(../site-v2/assets/fonts/font-newsreader.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Newsreader;src:url(../site-v2/assets/fonts/font-newsreader-italic.woff2) format('woff2');font-style:italic;font-weight:200 800}
+@font-face{font-family:Hanken;src:url(../site-v2/assets/fonts/font-hanken.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#12091a}
+body{font-family:Hanken,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(1100px 900px at var(--bx,30%) var(--by,20%),#7a2846 0,transparent 60%),radial-gradient(900px 900px at 90% 95%,#1d3358 0,transparent 60%),linear-gradient(#2a0f22,#10182b)}
+#glow{position:absolute;width:1400px;height:1400px;left:-160px;top:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(246,207,85,.22),transparent);pointer-events:none}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;padding:0 80px}
+.serif{font-family:Newsreader,serif}
+.gold{color:#f3cf7e}
+.pill{display:inline-block;background:#f3cf7e;color:#3a1020;font-weight:800;font-size:34px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:12px 30px}
+.k{font-size:30px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f3cf7e}
+/* 1 intro */
+#s1 img{width:360px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.5))}
+#s1 h1{font-family:Newsreader,serif;font-size:150px;font-weight:700;line-height:1;margin-top:40px;color:#f6d3df}
+#s1 h2{font-size:52px;font-weight:700;letter-spacing:.24em;margin-top:18px}
+#s1 p{font-family:Newsreader,serif;font-style:italic;font-size:56px;margin-top:40px}
+/* 2 hook */
+#s2 .l{font-family:Newsreader,serif;font-size:118px;line-height:1.02;font-weight:600}
+#s2 .l.i{font-style:italic;color:#f3cf7e;margin-top:10px}
+#s2 .big{font-family:Newsreader,serif;font-size:330px;font-weight:700;line-height:1;margin-top:80px;color:#fff;text-shadow:0 20px 60px rgba(0,0,0,.4)}
+#s2 .big small{font-size:.5em}
+/* 3 family pan */
+#s3{padding:0;justify-content:flex-start}
+#s3 .band{position:absolute;left:0;top:520px;height:1000px;width:100%;overflow:hidden;box-shadow:0 0 0 4px rgba(243,207,126,.6)}
+#s3 .band img{height:100%;width:auto;position:absolute;left:0;top:0}
+#s3 .t{position:absolute;top:200px;left:80px;right:80px}
+#s3 .t b{display:block;font-family:Newsreader,serif;font-size:96px;line-height:1.05}
+#s3 .b{position:absolute;bottom:170px;left:80px;right:80px;font-size:46px;font-weight:600}
+/* 4 toppers */
+#s4 .k{margin-bottom:24px}
+#s4 h3{font-family:Newsreader,serif;font-size:92px;line-height:1.05;margin-bottom:70px}
+#s4 .row{display:flex;align-items:center;gap:44px;width:100%;margin:22px 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:40px;padding:26px 44px 26px 26px}
+#s4 .row img{width:230px;height:230px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px #12091a,0 0 0 12px #f3cf7e}
+#s4 .row div{flex:1;text-align:left}
+#s4 .row b{display:block;font-family:Newsreader,serif;font-size:130px;line-height:1;color:#f3cf7e}
+#s4 .row span{font-size:40px;font-weight:600}
+#s4 .row i{font-style:normal;font-size:36px;font-weight:800;background:#7a2846;border-radius:999px;padding:10px 24px}
+/* 5 doctors */
+#s5 h3{font-family:Newsreader,serif;font-size:92px;line-height:1.05;margin:20px 0 60px}
+#s5 .doc{width:100%;border-radius:40px;overflow:hidden;background:#fff;color:#14233a;margin:20px 0;display:flex;flex-direction:column}
+#s5 .doc img{width:100%;height:470px;object-fit:cover;object-position:center 20%}
+#s5 .doc div{padding:26px 36px 32px;text-align:left}
+#s5 .doc b{display:block;font-family:Newsreader,serif;font-size:56px;line-height:1.1}
+#s5 .doc span{font-size:34px;color:#6b6258}
+/* 6 chairman */
+#s6 .p{width:640px;height:640px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #12091a,0 0 0 20px #f3cf7e,0 40px 90px rgba(0,0,0,.5)}
+#s6 .p img{width:100%;height:100%;object-fit:cover;object-position:center 12%}
+#s6 .k{margin-top:80px}
+#s6 h3{font-family:Newsreader,serif;font-size:96px;line-height:1.05;margin-top:24px}
+#s6 p{font-size:46px;margin-top:22px;opacity:.9}
+#s6 .q{font-family:Newsreader,serif;font-style:italic;font-size:58px;margin-top:60px;color:#f3cf7e}
+/* 7 cta */
+#s7 img.c{width:200px}
+#s7 .pill{margin-top:50px}
+#s7 h3{font-family:Newsreader,serif;font-size:118px;line-height:1.02;margin-top:56px}
+#s7 .ph{margin-top:70px;background:#fff;color:#6e1d38;border-radius:44px;padding:34px 60px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+#s7 .ph small{display:block;font-size:36px;font-weight:700;color:#14233a;letter-spacing:.06em}
+#s7 .ph b{display:block;font-size:112px;font-weight:800;letter-spacing:.02em;line-height:1.1}
+#s7 .foot{display:flex;align-items:center;gap:40px;margin-top:70px;text-align:left}
+#s7 .foot img{width:220px;height:220px;background:#fff;border-radius:24px;padding:14px}
+#s7 .foot p{font-size:40px;line-height:1.35}
+#s7 .foot b{color:#f3cf7e}
+#bar{position:absolute;left:0;bottom:0;height:10px;background:#f3cf7e;width:0}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="glow"></div>
+<section class="sc" id="s1"><img src="../images/crest.png" alt=""><h1>Brainbench</h1><h2>HIGH SCHOOL</h2><p class="gold">Together We Are Changing Lives</p></section>
+<section class="sc" id="s2"><div class="l">Every student</div><div class="l">passed.</div><div class="l i">Every single one.</div><div class="big"><span id="pct">0</span><small>%</small></div><div class="k">SSC results</div></section>
+<section class="sc" id="s3"><div class="t"><span class="k">Ten years in Mahabubnagar</span><b>One big Brainbench family</b></div><div class="band"><img src="../images/family.webp" alt=""></div><div class="b">Nursery to Class X, under one roof</div></section>
+<section class="sc" id="s4"><span class="k">SSC 2024–25</span><h3>Our toppers</h3>
+  <div class="row"><img src="../images/topper-563.webp" alt="" style="object-view-box:inset(0% 54% 60% 6%)"><div><b data-n="563">0</b><span>Ahmedi Umaima Imtiyaz</span></div><i>1st</i></div>
+  <div class="row"><img src="../images/topper-562.webp" alt="" style="object-view-box:inset(17.6% 54.5% 45.6% 5.5%)"><div><b data-n="562">0</b><span>Mubasshira Aymen</span></div><i>2nd</i></div>
+  <div class="row"><img src="../images/topper-553.webp" alt="" style="object-view-box:inset(2% 48% 56% 10%)"><div><b data-n="553">0</b><span>Umme Aiman</span></div><i>3rd</i></div>
+</section>
+<section class="sc" id="s5"><span class="k">Beyond Class X</span><h3>From our classrooms to medical college</h3>
+  <div class="doc"><img src="../images/alum-ayesha.webp" alt=""><div><b>Ahmed Ayesha Imtiyaz</b><span>Dr V R K Medical College, Hyderabad</span></div></div>
+  <div class="doc"><img src="../images/alum-danish.webp" alt=""><div><b>Mohammed Quizer Danish</b><span>Government Medical College, Gadwal</span></div></div>
+</section>
+<section class="sc" id="s6"><div class="p"><img src="../images/chairman.webp" alt=""></div><span class="k">Led by our Chairman</span><h3>Mohammed Imtiyaz Ahmed</h3><p>MCA, LLB, MS (USA)</p><div class="q">Kindness. Discipline. Excellence.</div></section>
+<section class="sc" id="s7"><img class="c" src="../images/crest.png" alt=""><span class="pill">Admissions open</span><h3>Their future starts with one visit.</h3>
+  <div class="ph"><small>CALL / WHATSAPP</small><b>77997 79913</b></div>
+  <div class="foot"><img src="../images/qr.png" alt=""><p><b>Nursery to Class X</b><br>Shashab Gutta, Mahabubnagar<br>brainbenchschool.com</p></div></section>
+<div id="bar"></div>
+<script>
+const D = 27, $ = q => document.querySelector(q);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const S = [['#s1', 0, 3.4], ['#s2', 3.4, 7.4], ['#s3', 7.4, 11.6], ['#s4', 11.6, 15.6], ['#s5', 15.6, 19.6], ['#s6', 19.6, 23], ['#s7', 23, 27.2]];
+const up = (el, p, d = 60) => { el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * d}px)`; };
+window.render = t => {
+  $('#bg').style.setProperty('--bx', 30 + 40 * Math.sin(t / 5) + '%'); $('#bg').style.setProperty('--by', 20 + 15 * Math.cos(t / 4) + '%');
+  $('#glow').style.transform = `translate(${Math.sin(t / 3) * 120}px, ${Math.cos(t / 4) * 160}px)`;
+  $('#bar').style.width = (t / D * 100) + '%';
+  S.forEach(([id, a, b]) => { const el = $(id), fi = eo(seg(t, a, a + .45)), fo = 1 - seg(t, b - .35, b); el.style.opacity = Math.min(fi, id === '#s7' ? 1 : fo); el.style.visibility = t >= a - .01 && t <= b + .01 ? 'visible' : 'hidden'; });
+  // 1 intro
+  { const l = t - 0, s1 = $('#s1'); const c = s1.querySelector('img'); c.style.transform = `scale(${.55 + .45 * eo(seg(l, 0, 1.1))}) rotate(${(1 - eo(seg(l, 0, 1.1))) * -12}deg)`;
+    up(s1.querySelector('h1'), eo(seg(l, .5, 1.3)), 80); up(s1.querySelector('h2'), eo(seg(l, .8, 1.6))); up(s1.querySelector('p'), eo(seg(l, 1.3, 2.1)), 40);
+    s1.style.transform = `scale(${1 + seg(l, 0, 3.4) * .06})`; }
+  // 2 hook
+  { const l = t - 3.4, s = $('#s2'), L = s.querySelectorAll('.l'); L.forEach((e, i) => up(e, eo(seg(l, .1 + i * .35, .7 + i * .35)), 90));
+    const bp = eo(seg(l, 1.4, 2.0)); s.querySelector('.big').style.opacity = bp; s.querySelector('.big').style.transform = `scale(${.7 + .3 * bp})`; s.querySelector('.k').style.opacity = bp;
+    $('#pct').textContent = Math.round(100 * eo(seg(l, 1.4, 2.8))); }
+  // 3 family pan across the whole group
+  { const l = t - 7.4, s = $('#s3'), img = s.querySelector('.band img'), w = img.getBoundingClientRect().width || 2667;
+    img.style.transform = `translateX(${-(w - 1080) * eio(seg(l, .2, 4))}px) scale(${1.04 - .04 * seg(l, 0, 4)})`; img.style.transformOrigin = '0 50%';
+    up(s.querySelector('.t'), eo(seg(l, .2, .9)), 50); up(s.querySelector('.b'), eo(seg(l, .8, 1.5)), 40);
+    s.querySelector('.band').style.clipPath = `inset(${(1 - eo(seg(l, 0, .7))) * 50}% 0)`; }
+  // 4 toppers
+  { const l = t - 11.6, s = $('#s4'); up(s.querySelector('.k'), eo(seg(l, 0, .5))); up(s.querySelector('h3'), eo(seg(l, .1, .7)));
+    s.querySelectorAll('.row').forEach((r, i) => { const p = eo(seg(l, .5 + i * .45, 1.2 + i * .45)); r.style.opacity = p; r.style.transform = `translateX(${(1 - p) * (i % 2 ? 1 : -1) * 300}px)`;
+      const b = r.querySelector('b'); b.textContent = Math.round(+b.dataset.n * eo(seg(l, .6 + i * .45, 2 + i * .45))); }); }
+  // 5 doctors
+  { const l = t - 15.6, s = $('#s5'); up(s.querySelector('.k'), eo(seg(l, 0, .5))); up(s.querySelector('h3'), eo(seg(l, .1, .8)));
+    s.querySelectorAll('.doc').forEach((d, i) => { const p = eo(seg(l, .7 + i * .6, 1.5 + i * .6)); d.style.opacity = p; d.style.transform = `translateY(${(1 - p) * 140}px) scale(${.94 + .06 * p})`;
+      d.querySelector('img').style.transform = `scale(${1.12 - .12 * seg(l, .7 + i * .6, 4)})`; }); }
+  // 6 chairman
+  { const l = t - 19.6, s = $('#s6'), p = eo(seg(l, 0, .9)); s.querySelector('.p').style.transform = `scale(${.8 + .2 * p})`; s.querySelector('.p img').style.transform = `scale(${1.15 - .15 * seg(l, 0, 3.4)})`;
+    up(s.querySelector('.k'), eo(seg(l, .5, 1.1))); up(s.querySelector('h3'), eo(seg(l, .7, 1.3))); up(s.querySelector('p'), eo(seg(l, .9, 1.5))); up(s.querySelector('.q'), eo(seg(l, 1.4, 2.1)), 40); }
+  // 7 cta
+  { const l = t - 23, s = $('#s7'); s.querySelector('.c').style.transform = `scale(${.7 + .3 * eo(seg(l, 0, .7))})`; up(s.querySelector('.pill'), eo(seg(l, .2, .8))); up(s.querySelector('h3'), eo(seg(l, .4, 1.1)), 80);
+    const ph = s.querySelector('.ph'), pp = eo(seg(l, .9, 1.5)); ph.style.opacity = pp; ph.style.transform = `scale(${(.85 + .15 * pp) * (1 + .03 * Math.sin(Math.max(0, l - 1.6) * 5))})`; up(s.querySelector('.foot'), eo(seg(l, 1.4, 2.1))); }
+};
+render(0);
+</script>
+</body>
+</html>
