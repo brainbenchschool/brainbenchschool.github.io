@@ -601,17 +601,17 @@ html.snap.free { scroll-snap-type: none; }
 .moments .pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 .mhead { margin-bottom: clamp(14px, 3.4vh, 44px); }
 .wheel { position: relative; height: calc(var(--fw) * 1.62); perspective: 1800px; perspective-origin: 50% 30%; }
-.ring { position: absolute; left: 50%; top: 0; width: var(--fw); margin-left: calc(var(--fw) / -2); --r: calc(var(--fw) * 2.08); transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateY(var(--a, 0deg)); will-change: transform; }
-.ring figure { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 9px 9px 0; border-radius: 3px; background: #fbf8f1; cursor: pointer; outline: none;
+.wring { position: absolute; left: 50%; top: 0; width: var(--fw); margin-left: calc(var(--fw) / -2); --r: calc(var(--fw) * 2.08); transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateY(var(--a, 0deg)); will-change: transform; }
+.wring figure { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 9px 9px 0; border-radius: 3px; background: #fbf8f1; cursor: pointer; outline: none;
   transform: rotateY(calc(var(--k) * 30deg)) translateZ(var(--r)); -webkit-backface-visibility: hidden; backface-visibility: hidden;
   box-shadow: 0 30px 50px -26px rgba(0, 0, 0, .85), 0 2px 4px rgba(0, 0, 0, .25); -webkit-box-reflect: below 12px linear-gradient(transparent 74%, rgba(255, 255, 255, .2)); }
-.ring figure::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #0b1222; opacity: var(--dim, 0); pointer-events: none; }
-.ring .ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #d9d4cb; border-radius: 1px; }
-.ring img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; pointer-events: none; -webkit-user-select: none; user-select: none; }
-.ring .fit img.bgi { position: absolute; inset: 0; filter: blur(12px) brightness(.85); transform: scale(1.25); }
-.ring .fit img.fg { position: relative; object-fit: contain; object-position: center; }
-.ring figcaption { display: grid; place-items: center; min-height: 3.1em; padding: 6px 4px 8px; text-align: center; font: 400 clamp(14px, 1.25vw, 18px)/1.15 var(--f-hand); color: #2a2a35; text-wrap: balance; }
-.ring figure:focus-visible { box-shadow: 0 0 0 3px #f5d76e, 0 30px 50px -26px rgba(0, 0, 0, .85); }
+.wring figure::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #0b1222; opacity: var(--dim, 0); pointer-events: none; }
+.wring .ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #d9d4cb; border-radius: 1px; }
+.wring img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.wring .fit img.bgi { position: absolute; inset: 0; filter: blur(12px) brightness(.85); transform: scale(1.25); }
+.wring .fit img.fg { position: relative; object-fit: contain; object-position: center; }
+.wring figcaption { display: grid; place-items: center; min-height: 3.1em; padding: 6px 4px 8px; text-align: center; font: 400 clamp(14px, 1.25vw, 18px)/1.15 var(--f-hand); color: #2a2a35; text-wrap: balance; }
+.wring figure:focus-visible { box-shadow: 0 0 0 3px #f5d76e, 0 30px 50px -26px rgba(0, 0, 0, .85); }
 .wbar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: clamp(4px, 1.6vh, 20px); }
 .wbar .icon-btn { box-shadow: inset 0 0 0 1.5px var(--line); }
 .wcap { min-width: min(70vw, 360px); text-align: center; font-size: 15px; color: var(--fg-2); }
@@ -622,7 +622,7 @@ html.snap.free { scroll-snap-type: none; }
 @media (max-height: 620px) { .whint { display: none; } }
 html.reduced .moments { height: auto; }
 html.reduced .moments .pin { position: static; height: auto; padding: 120px 0; }
-html.reduced .ring { transition: none; }
+html.reduced .wring { transition: none; }
 
 /* footer: the slogan under the wordmark */
 .footer .fslogan { display: flex; align-items: center; gap: 12px; margin-top: 14px; font: italic 500 clamp(20px, 2.1vw, 28px)/1.2 var(--f-display); letter-spacing: 0; color: #8a5d0e; }
@@ -644,3 +644,74 @@ html.reduced .ring { transition: none; }
   .wcap span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; min-height: 2.5em; }
 }
 @media (min-width: 701px) and (max-aspect-ratio: 4/5) { .moments { --fw: clamp(150px, min(31vw, 27vh), 300px); } }
+
+/* the wheel turns by itself: no pinned scroll; swipe it, pause it, or let it run */
+.moments { height: auto; }
+.moments .pin { position: relative; height: auto; min-height: 100svh; padding: 96px 0 64px; }
+.wheel { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
+.wheel.drag { cursor: grabbing; }
+.wcap b { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.wcap .wn { font-style: normal; }
+.wplay { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -7px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--fg-2); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; transition: color .2s var(--ease); }
+.wplay:hover { color: var(--fg); }
+.wplay svg { width: 10px; height: 10px; fill: currentColor; }
+.wplay .i-play, .moments.is-paused .wplay .i-pause { display: none; }
+.moments.is-paused .wplay .i-play { display: block; }
+.wbar .wnext { position: relative; }
+.wbar .wnext .wtimer { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.wtimer circle { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.wnext.ticking .wtimer circle { animation: wtick var(--wait, 3200ms) linear forwards; }
+@keyframes wtick { to { stroke-dashoffset: 0; } }
+html.reduced .wtimer { display: none; }
+
+/* ---------- languages: English, हिन्दी, తెలుగు, اردو ----------
+   Latin letters (names, numbers, "Brainbench") stay in Newsreader and Hanken Grotesk; the other scripts fall through to
+   Noto faces chosen to sit beside them. A font file is fetched only once its script appears on the page. */
+@font-face { font-family: 'Noto Serif Devanagari'; src: url(fonts/font-noto-serif-devanagari.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: 'Noto Sans Devanagari'; src: url(fonts/font-noto-sans-devanagari.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: 'Kalam'; src: url(fonts/font-kalam-devanagari.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: 'Noto Serif Telugu'; src: url(fonts/font-noto-serif-telugu.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CD5-1CF2, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Telugu'; src: url(fonts/font-noto-sans-telugu.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CD5-1CF2, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Gurajada'; src: url(fonts/font-gurajada-telugu.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CD5-1CF2, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Nastaliq Urdu'; src: url(fonts/font-noto-nastaliq-urdu.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC; }
+html:lang(hi) { --f-display: 'Newsreader', 'Noto Serif Devanagari', Georgia, serif; --f-ui: 'Hanken Grotesk', 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif; --f-hand: 'Kalam', 'Noto Sans Devanagari', cursive; }
+html:lang(te) { --f-display: 'Newsreader', 'Noto Serif Telugu', Georgia, serif; --f-ui: 'Hanken Grotesk', 'Noto Sans Telugu', 'Helvetica Neue', Arial, sans-serif; --f-hand: 'Kalam', 'Gurajada', 'Noto Sans Telugu', cursive; }
+html:lang(ur) { --f-display: 'Newsreader', 'Noto Nastaliq Urdu', Georgia, serif; --f-ui: 'Hanken Grotesk', 'Noto Nastaliq Urdu', 'Helvetica Neue', Arial, sans-serif; --f-hand: 'Kalam', 'Noto Nastaliq Urdu', cursive; }
+/* translated text: no Latin tracking or capitals; room above and below for matras, Telugu vowel signs and Nastaliq */
+html:not(:lang(en)) .is-tr { letter-spacing: 0 !important; text-transform: none !important; }
+html:not(:lang(en)) :is(.slogan, .fslogan) { font-style: normal; letter-spacing: 0; }
+html:not(:lang(en)) .slogan { white-space: normal; text-wrap: balance; }
+html:is(:lang(hi), :lang(te)) body { line-height: 1.62; }
+html:is(:lang(hi), :lang(te)) :is(.t-headline, .t-headline-s, .t-say, .t-num, h3).is-tr { line-height: 1.3; }
+html:lang(ur) body { line-height: 2; }
+html:lang(ur) .is-tr { line-height: 1.95; }
+html:lang(ur) :is(.t-headline, .t-headline-s, .t-say, h3).is-tr { line-height: 1.75; }
+
+/* the language menu in the capsule */
+.lpick { position: relative; }
+.lbtn { display: inline-flex; align-items: center; gap: 5px; height: 40px; padding: 0 10px 0 8px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--fg); font: 700 13px/1 var(--f-ui); letter-spacing: .02em; cursor: pointer; transition: background-color .2s var(--ease); }
+.lbtn:hover, .lbtn[aria-expanded="true"] { background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.lbtn svg { width: 19px; height: 19px; flex: none; }
+.lcode { min-width: 1.4em; text-align: center; }
+.lmenu { position: absolute; top: calc(100% + 14px); right: -6px; z-index: 5; display: grid; gap: 2px; min-width: 172px; padding: 6px; border-radius: 20px; background: color-mix(in srgb, var(--paper) 94%, transparent); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 24px 60px -14px rgba(0, 0, 0, .5); transform-origin: top right; animation: lmenu .22s var(--ease-out); }
+.lmenu[hidden] { display: none; }
+@keyframes lmenu { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+.lmenu button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: transparent; color: var(--fg); font-size: 17px; font-weight: 600; line-height: 1.2; text-align: start; cursor: pointer; }
+.lmenu button:hover, .lmenu button:focus-visible { background: color-mix(in srgb, var(--fg) 10%, transparent); outline: none; }
+.lmenu button::after { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.lmenu button[aria-checked="true"]::after { background: var(--accent); }
+.lmenu button[lang="ur"] { flex-direction: row-reverse; }
+@media (max-width: 380px) { .lbtn .lcode { display: none; } .lbtn { padding: 0 9px; } }
+/* the footer's row of languages */
+.footer .flangs { margin-top: 28px; justify-content: flex-start; }
+/* sizes per script: Nastaliq and Telugu letters stand taller than Latin at the same size */
+html:lang(ur) .t-say.is-tr { font-size: clamp(26px, 3.5vw, 50px); }
+html:lang(ur) .t-headline.is-tr { font-size: clamp(36px, 5vw, 76px); }
+html:lang(ur) .t-headline-s.is-tr { font-size: clamp(27px, 3.2vw, 44px); }
+html:is(:lang(hi), :lang(te)) .t-say.is-tr { font-size: clamp(30px, 4.3vw, 62px); }
+/* Urdu reads from the right, so the slogan's gold line leads in from the right */
+html:lang(ur) :is(.slogan, .fslogan) { flex-direction: row-reverse; }
+html:lang(ur) .slogan i { background: linear-gradient(270deg, transparent, #f6cf55); transform-origin: left; }
+html:lang(ur) .fslogan i { background: linear-gradient(270deg, transparent, #b98318); }
+/* phones: the globe alone marks the language menu, leaving room for the longer words beside it */
+@media (max-width: 480px) { .lbtn .lcode { display: none; } .lbtn { padding: 0 9px; } }

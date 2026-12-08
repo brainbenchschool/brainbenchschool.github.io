@@ -11,6 +11,14 @@ font-young.woff2: Young Serif. Copyright 2023 The Young Serif Project Authors (h
 font-kalam*.woff2: Kalam. Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
 font-patrick*.woff2: Patrick Hand. Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
 
+Added for the Brainbench school site's Hindi, Telugu and Urdu pages (script subsets served by Google Fonts):
+font-newsreader-italic.woff2: Newsreader italic, weight 500 (as above).
+font-kalam-devanagari.woff2: Kalam, Devanagari subset (as above).
+font-noto-serif-devanagari.woff2, font-noto-sans-devanagari.woff2: Noto Serif Devanagari, Noto Sans Devanagari. Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
+font-noto-serif-telugu.woff2, font-noto-sans-telugu.woff2: Noto Serif Telugu, Noto Sans Telugu. Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)
+font-noto-nastaliq-urdu.woff2: Noto Nastaliq Urdu. Copyright 2014 Google Inc. and The Noto Project Authors (https://github.com/notofonts/nastaliq-urdu)
+font-gurajada-telugu.woff2: Gurajada. Copyright 2014 Purushoth Kumar Guttula, Appaji Ambarisha Darbha (https://github.com/appajid/gurajada)
+
 -----------------------------------------------------------
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
