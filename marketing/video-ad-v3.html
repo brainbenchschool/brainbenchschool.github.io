@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brainbench video ad v2</title>
+<style>
+@font-face{font-family:Anton;src:url(fonts/anton.woff2) format('woff2')}
+@font-face{font-family:NDeva;src:url(fonts/noto-deva.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:NTel;src:url(fonts/noto-telu.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:NUrdu;src:url(fonts/noto-urdu.woff2) format('woff2');font-weight:400 700}
+@font-face{font-family:Mont;src:url(fonts/montserrat.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#v{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0b0b;font-family:Mont,Arial,sans-serif;color:#fff}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.bgb{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(38px) brightness(.5) saturate(1.35)}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 45%}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,rgba(0,0,0,.78) 100%)}
+.card{position:absolute;left:50%;top:520px;width:960px;transform-origin:50% 50%;border-radius:26px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6);background:#222}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.el{position:absolute;opacity:0;will-change:transform}
+.chip{font:800 38px/1 Mont;color:#111;background:#FFD60A;padding:16px 26px;border-radius:10px;white-space:nowrap;text-transform:uppercase;letter-spacing:.01em;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.chip.m{background:#7a1f3d;color:#fff}
+.chip.w{background:#fff;color:#111}
+.big{font-family:Anton,Impact,sans-serif;line-height:.9;text-transform:uppercase;white-space:nowrap}
+.yl{color:#FFD60A}
+.stroke{text-shadow:0 8px 0 rgba(0,0,0,.35),0 0 40px rgba(0,0,0,.35)}
+#cap{position:absolute;left:40px;right:40px;top:1440px;text-align:center;font:900 82px/1.08 Mont;text-transform:uppercase;letter-spacing:-.01em;-webkit-text-stroke:14px #000;paint-order:stroke fill;transform-origin:50% 50%}
+#cap span{display:inline-block;margin:0 .14em}
+#cap .on{color:#FFD60A}
+#cap.dark .on{color:#7a1f3d}
+#brand{position:absolute;left:54px;top:64px;display:flex;align-items:center;gap:16px;font:800 30px/1.05 Mont;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#brand img{width:78px;height:78px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+#brand small{display:block;font:600 22px/1.2 Mont;text-transform:none;letter-spacing:0;opacity:.9}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+.solid{position:absolute;inset:0}
+html[lang=hi] #cap,html[lang=hi] .big,html[lang=hi] .chip,html[lang=hi] .tag{font-family:Anton,NDeva,sans-serif}
+html[lang=te] #cap,html[lang=te] .big,html[lang=te] .chip,html[lang=te] .tag{font-family:Anton,NTel,sans-serif}
+html[lang=ur] #cap,html[lang=ur] .big,html[lang=ur] .chip,html[lang=ur] .tag{font-family:Anton,NUrdu,sans-serif}
+html[lang=hi] .big,html[lang=te] .big{font-weight:900;line-height:1.18}
+html[lang=ur] .big{font-weight:700;line-height:1.6}
+html[lang=hi] #cap,html[lang=te] #cap{font-weight:900;line-height:1.3}
+html[lang=ur] #cap{font-weight:700;line-height:1.9;direction:rtl}
+html[lang=hi] .chip,html[lang=te] .chip{font-weight:800;line-height:1.3;padding:12px 24px}
+html[lang=ur] .chip{font-weight:700;line-height:1.9;padding:4px 24px 14px}
+</style>
+</head>
+<body>
+<div id="v">
+  <div id="stage"></div>
+  <div id="vig"></div>
+  <div id="brand"><img src="../images/crest.png" alt=""><div>Brainbench<br>High School<small>Shashab Gutta, Mahabubnagar</small></div></div>
+  <div id="cap"></div>
+  <div id="flash"></div>
+</div>
+<script>document.write('<script src="ad-data/tl-'+(new URLSearchParams(location.search).get('lang')||'en')+'.js"><\/script>')</script>
+<script src="ad-data/strings.js"></script>
+<script>
+const TL = window.TL, LANG = TL.lang;
+const C = n => TL.cuts[n];
+const X = k => ((STR[LANG] || {})[k]) || STR.en[k];
+const line = k => TL.lines.find(l => l.key === k);
+const S = k => line(k).start;
+const IMG = n => `../images/${n}.webp`;
+const D1 = TL.drops[0], D2 = TL.drops[1];
+document.documentElement.lang = LANG;
+
+/* scenes: t = cut time; layout full|card|solid; els = timed overlays (absolute times) */
+const SC = [
+  { t: 0, img: 'celebration', layout: 'full', pos: '50% 35%', shake: 0, punch: 1,
+    els: [{ at: 0.15, a: 'pop', c: 'chip', s: 'left:60px;top:250px;transform-origin:0 50%', h: X('chipHook') }] },
+  { t: C('hookB') - 0.04, img: 'family', layout: 'card', h: 470, shake: 0.6, punch: 1,
+    els: [{ at: C('hookB'), a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:250px;text-align:center;font-size:150px', h: X('stop') }] },
+  { t: S('promise') - 0.02, img: 'building', layout: 'card', h: 800, punch: 1 },
+  { t: C('campus') - 0.03, img: 'campus', layout: 'full', pos: '50% 40%', punch: 1, darken: [line('promise').end + 0.1, D1] },
+  { t: D1, layout: 'solid', bg: 'radial-gradient(circle at 50% 42%,#a3294f 0%,#5a1229 60%,#2a0612 100%)', shake: 1.2, nocap: 1, nobrand: 0,
+    els: [{ at: D1, a: 'count', n: 100, suf: '%', c: 'big yl stroke', s: 'left:0;right:0;top:560px;text-align:center;font-size:390px' },
+          { at: D1 + 0.25, a: 'up', c: 'chip w', s: 'left:50%;top:1010px', h: X('ssc'), center: 1 },
+          { at: D1 + 0.55, a: 'up', c: 'big', s: 'left:0;right:0;top:1150px;text-align:center;font-size:84px;color:#fff', h: X('everyPassed') }] },
+  { t: S('pass') - 0.02, img: 'family', layout: 'card', h: 470, punch: 1,
+    els: [{ at: C('passChip'), a: 'pop', c: 'chip', s: 'left:60px;top:300px', h: X('pass100') }] },
+  { t: C('passB') - 0.03, img: 'state-toppers', layout: 'card', h: 790, punch: 1,
+    els: [{ at: C('passChip2'), a: 'pop', c: 'chip m', s: 'left:60px;top:330px', h: X('stateTop') }] },
+  { t: S('top') - 0.02, img: 'topper-563', layout: 'card', h: 820, w: 800, pos: '50% 30%', punch: 1,
+    els: [{ at: C('num563') - 0.02, a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:170px;text-align:center;font-size:300px', h: '563<span style="font-size:.42em;color:#fff">/600</span>' },
+          { at: C('num563') + 0.4, a: 'up', c: 'chip w', s: 'left:50%;top:1250px;transform:translateX(-50%)', h: 'Ahmedi Umaima Imtiyaz', center: 1 }] },
+  { t: S('ten') - 0.02, layout: 'solid', bg: '#141414', punch: 0,
+    els: [{ at: S('ten'), a: 'left', c: 'card2', img: 'topper-562', s: 'left:50px;top:520px;width:470px;height:520px;--r:-3deg' },
+          { at: S('ten') + 0.35, a: 'right', c: 'card2', img: 'topper-553', s: 'left:560px;top:560px;width:470px;height:520px;--r:3deg' },
+          { at: C('ten'), a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:200px;text-align:center;font-size:190px', h: X('ten500') },
+          { at: S('ten') + 0.2, a: 'pop', c: 'chip w', s: 'left:120px;top:1000px', h: '562' },
+          { at: S('ten') + 0.55, a: 'pop', c: 'chip w', s: 'left:830px;top:1040px', h: '553' }] },
+  { t: S('turn') - 0.05, layout: 'solid', bg: '#000', capc: 1, nobrand: 1 },
+  { t: S('docs') - 0.02, img: 'alum-ayesha', layout: 'card', h: 770, punch: 1,
+    els: [{ at: S('docs') + 0.3, a: 'up', c: 'chip w', s: 'left:60px;top:1210px', h: 'Ahmed Ayesha Imtiyaz' },
+          { at: S('docs') + 0.5, a: 'up', c: 'chip m', s: 'left:60px;top:1290px;font-size:30px', h: X('vrk') }] },
+  { t: C('docsB') - 0.03, img: 'alum-danish', layout: 'card', h: 820, punch: 1, darken: [TL.lines.find(l => l.key === 'docs').end + 0.1, D2],
+    els: [{ at: C('doctors'), a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:250px;text-align:center;font-size:170px', h: X('doctors') },
+          { at: C('docsB') + 0.2, a: 'up', c: 'chip w', s: 'left:60px;top:1250px', h: 'Mohammed Quizer Danish' },
+          { at: C('docsB') + 0.4, a: 'up', c: 'chip m', s: 'left:60px;top:1330px;font-size:30px', h: X('gadwal') }] },
+  { t: D2, layout: 'solid', bg: 'radial-gradient(circle at 50% 40%,#a3294f 0%,#5a1229 62%,#2a0612 100%)', shake: 1.2, nocap: 1, nobrand: 1,
+    els: [{ at: D2, a: 'slam', c: 'crest', s: 'left:340px;top:330px;width:400px', img: '../images/crest.png' },
+          { at: D2 + 0.18, a: 'up', c: 'big', s: 'left:0;right:0;top:820px;text-align:center;font-size:200px', h: 'Brainbench' },
+          { at: D2 + 0.36, a: 'up', c: 'big yl', s: 'left:0;right:0;top:1010px;text-align:center;font-size:110px;letter-spacing:.06em', h: 'High School' },
+          { at: D2 + 0.6, a: 'up', c: 'chip w', s: 'left:50%;top:1230px', h: X('since'), center: 1 }] },
+  { t: S('years') - 0.02, img: 'building', layout: 'card', h: 640, punch: 1,
+    els: [{ at: S('years'), a: 'slam', c: 'big yl stroke', s: 'left:60px;top:150px;font-size:300px', h: '10' },
+          { at: S('years') + 0.12, a: 'left', c: 'big stroke', s: 'left:340px;top:205px;font-size:104px;line-height:1', h: X('yearsOf') }] },
+  { t: C('nursery') - 0.03, img: 'fancy-dress', layout: 'card', h: 700, punch: 1,
+    els: [{ at: C('nursery'), a: 'pop', c: 'chip', s: 'left:60px;top:300px', h: X('nursery') }] },
+  { t: C('teachers') - 0.03, img: 'story-2', layout: 'card', h: 720, punch: 1 },
+  { t: C('yearsD') - 0.03, img: 'computer-1', layout: 'card', h: 520, pos: '30% 50%', punch: 1 },
+  { t: S('chair') - 0.02, img: 'chairman', layout: 'full', pos: '50% 20%', punch: 1,
+    els: [{ at: C('chairName'), a: 'left', c: 'big stroke', s: 'left:60px;top:1130px;font-size:104px', h: 'Mohammed<br>Imtiyaz Ahmed' },
+          { at: C('chairName') + 0.25, a: 'left', c: 'chip', s: 'left:60px;top:1340px;font-size:32px', h: X('chairChip') }], capt: 260 },
+  { t: S('open') - 0.02, img: 'admissions-open', layout: 'solid', bg: '#FFD60A', shake: 0.9, nobrand: 1, capt: 1400, capdark: 1,
+    els: [{ at: S('open'), a: 'slam', c: 'big', s: 'left:0;right:0;top:470px;text-align:center;font-size:230px;color:#111;transform-origin:50% 50%', h: X('admOpen') },
+          { at: S('open') + 0.3, a: 'pop', c: 'chip m', s: 'left:50%;top:1010px;font-size:54px;padding:18px 34px', h: '2026 – 27', center: 1 },
+          { at: S('open') + 0.5, a: 'up', c: 'big', s: 'left:0;right:0;top:1170px;text-align:center;font-size:64px;color:#7a1f3d', h: X('nurseryX') }] },
+  { t: S('next') - 0.02, img: 'celebration', layout: 'card', h: 820, w: 760, pos: '50% 40%', punch: 1,
+    els: [{ at: C('next'), a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:230px;text-align:center;font-size:150px', h: X('next') }] },
+  { t: S('call') - 0.02, layout: 'solid', bg: 'radial-gradient(circle at 50% 35%,#8f2347 0%,#4d0f23 70%)', nocap: 1, nobrand: 1,
+    els: [{ at: S('call'), a: 'up', c: 'chip', s: 'left:50%;top:430px;font-size:46px', h: X('callWa'), center: 1 },
+          { at: C('num1') - 0.05, a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:560px;text-align:center;font-size:250px', h: '77997' },
+          { at: C('num2') - 0.05, a: 'slam', c: 'big yl stroke', s: 'left:0;right:0;top:790px;text-align:center;font-size:250px', h: '79913' },
+          { at: C('num2') + 0.5, a: 'up', c: 'qr', s: 'left:50%;top:1150px;transform:translateX(-50%)', h: '<img src="../images/qr.png" alt=""><span>' + X('qr') + '<br><b>brainbenchschool.com</b></span>', center: 1 }] },
+  { t: S('end') - 0.02, layout: 'solid', bg: 'radial-gradient(circle at 50% 38%,#8f2347 0%,#4d0f23 70%)', nocap: 1, nobrand: 1,
+    els: [{ at: S('end'), a: 'slam', c: 'crest', s: 'left:390px;top:360px;width:300px', img: '../images/crest.png' },
+          { at: S('end') + 0.15, a: 'up', c: 'big', s: 'left:0;right:0;top:720px;text-align:center;font-size:170px', h: 'Brainbench' },
+          { at: S('end') + 0.3, a: 'up', c: 'big yl', s: 'left:0;right:0;top:880px;text-align:center;font-size:92px;letter-spacing:.06em', h: 'High School' },
+          { at: C('end1'), a: 'up', c: 'tag', s: 'left:0;right:0;top:1050px;text-align:center', h: X('tag') },
+          { at: C('end2'), a: 'up', c: 'chip', s: 'left:50%;top:1200px;font-size:52px;padding:20px 34px', h: '77997 79913', center: 1 },
+          { at: C('end3'), a: 'up', c: 'foot', s: 'left:0;right:0;top:1360px;text-align:center', h: X('place') + '<br>brainbenchschool.com' }] },
+];
+SC.forEach((s, i) => s.end = i < SC.length - 1 ? SC[i + 1].t : 1e9);
+
+/* build DOM */
+const stage = document.getElementById('stage');
+const extra = document.createElement('style');
+extra.textContent = `.card2{border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);border:6px solid #fff}.card2 img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.crest img{width:100%;display:block;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+.qr{display:flex;align-items:center;gap:28px;background:#fff;color:#111;border-radius:22px;padding:22px 34px 22px 22px;font:600 34px/1.25 Mont}.qr img{width:200px;height:200px;display:block}.qr b{font-weight:800}
+.tag{font:700 50px/1.2 Mont;color:#fff}.foot{font:600 36px/1.4 Mont;color:rgba(255,255,255,.85)}`;
+document.head.appendChild(extra);
+SC.forEach(s => {
+  const d = document.createElement('div'); d.className = 'scene';
+  if (s.layout === 'solid') d.innerHTML = `<div class="solid" style="background:${s.bg}"></div>`;
+  else if (s.layout === 'full') d.innerHTML = `<img class="full" src="${IMG(s.img)}" style="object-position:${s.pos || '50% 50%'}"><div class="shade"></div>`;
+  else { const w = s.w || 960; d.innerHTML = `<div class="bgb" style="background-image:url(${IMG(s.img)})"></div><div class="card" style="width:${w}px;height:${s.h}px;margin-left:${-w / 2}px;top:${980 - s.h / 2}px"><img src="${IMG(s.img)}" style="object-position:${s.pos || '50% 50%'}"></div>`; }
+  if (s.darken) d.insertAdjacentHTML('beforeend', '<div class="solid dk" style="background:#000;opacity:0"></div>');
+  (s.els || []).forEach(e => {
+    const el = document.createElement('div'); el.className = 'el ' + e.c; el.style.cssText += e.s;
+    if (e.img) el.innerHTML = `<img src="${e.img.startsWith('..') ? e.img : IMG(e.img)}" alt="">`; else el.innerHTML = e.h || '';
+    d.appendChild(el); e.node = el;
+  });
+  s.node = d; stage.appendChild(d);
+});
+
+const cl = x => Math.max(0, Math.min(1, x));
+const eo = p => 1 - Math.pow(1 - p, 3);
+const eb = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const cap = document.getElementById('cap'), brand = document.getElementById('brand'), flash = document.getElementById('flash');
+
+function groups(words) {
+  const g = []; let cur = [];
+  words.forEach((w, i) => { cur.push(i); const len = cur.map(j => words[j][0]).join(' ').length;
+    if (/[.,?!।،۔؟:]$/.test(w[0]) || cur.length >= 3 || len > 15) { g.push(cur); cur = []; } });
+  if (cur.length) g.push(cur); return g;
+}
+
+window.render = function (t) {
+  let si = 0; SC.forEach((s, i) => { if (t >= s.t) si = i; });
+  const s = SC[si], tl = t - s.t;
+  SC.forEach((x, i) => x.node.style.display = i === si ? 'block' : 'none');
+  // shake
+  let sx = 0, sy = 0;
+  if (s.shake) { const k = s.shake * Math.exp(-tl / 0.12) * 26; sx = Math.sin(tl * 95) * k; sy = Math.cos(tl * 73) * k; }
+  const inDrop = (t >= D1 && t < TL.brk) || (t >= D2 && t < TL.endhit);
+  const ph = ((t - D1) % (60 / TL.bpm) + 60 / TL.bpm) % (60 / TL.bpm), bp = inDrop ? 1 + 0.022 * Math.exp(-ph / 0.07) : 1;
+  s.node.style.transform = `translate(${sx}px,${sy}px) scale(${bp})`;
+  // media punch + push
+  const pz = s.punch ? (1 + 0.14 * Math.exp(-tl / 0.09)) * (1 + 0.035 * tl) : 1;
+  const m = s.node.querySelector('.full,.card');
+  if (m) m.style.transform = (m.classList.contains('card') ? `translateY(${(1 - eo(cl(tl / 0.25))) * 60}px) ` : '') + `scale(${pz})`;
+  const dk = s.node.querySelector('.dk'); if (dk) dk.style.opacity = cl((t - s.darken[0]) / (s.darken[1] - s.darken[0])) * 0.75;
+  // overlays
+  (s.els || []).forEach(e => {
+    const n = e.node, p = cl((t - e.at) / (e.a === 'slam' ? 0.16 : 0.24)); let tr = '', op = p > 0 ? 1 : 0;
+    const base = e.center ? 'translateX(-50%) ' : '', r = n.style.getPropertyValue('--r') || '0deg';
+    if (e.a === 'pop') { tr = `scale(${0.3 + 0.7 * eb(p)}) rotate(-2deg)`; op = cl(p * 3); }
+    else if (e.a === 'slam') { tr = `scale(${2.3 - 1.3 * eo(p)})`; op = cl(p * 2.5); }
+    else if (e.a === 'up') { tr = `translateY(${(1 - eo(p)) * 70}px)`; op = cl(p * 2); }
+    else if (e.a === 'left') { tr = `translateX(${-(1 - eo(p)) * 700}px) rotate(${r})`; }
+    else if (e.a === 'right') { tr = `translateX(${(1 - eo(p)) * 700}px) rotate(${r})`; }
+    else if (e.a === 'count') { const q = cl((t - e.at) / 0.55); n.textContent = Math.round(e.n * eo(q)) + e.suf; tr = `scale(${1 + 0.25 * Math.exp(-(t - e.at) / 0.1)})`; op = t >= e.at ? 1 : 0; }
+    n.style.transform = base + tr; n.style.opacity = op;
+    if (e.a === 'slam' || e.a === 'count') { const g = cl(1 - (t - e.at) / 0.18); n.style.textShadow = g > 0 && t >= e.at ? `${14 * g}px 0 rgba(255,40,90,.85),${-14 * g}px 0 rgba(40,240,255,.85)` : ''; }
+  });
+  // captions
+  brand.style.opacity = (s.nobrand || (s.layout === 'solid' && si !== 8)) ? 0 : 1;
+  const L = TL.lines.find(l => t >= l.start - 0.04 && t <= l.end + 0.18);
+  if (!L || s.nocap) { cap.style.opacity = 0; }
+  else {
+    const gs = groups(L.words); let gi = 0; gs.forEach((g, i) => { if (t >= L.words[g[0]][1] - 0.03) gi = i; });
+    let ai = 0; L.words.forEach((w, i) => { if (t >= w[1] - 0.02) ai = i; });
+    const g = gs[gi], key = L.key + gi;
+    if (cap.dataset.k !== key) { cap.innerHTML = g.map(i => `<span data-i="${i}">${L.words[i][0].replace(/[.,।،۔:]$/, '')}</span>`).join(''); cap.dataset.k = key; }
+    cap.querySelectorAll('span').forEach(sp => { const on = +sp.dataset.i === ai; sp.className = on ? 'on' : ''; sp.style.transform = on ? 'scale(1.06)' : ''; });
+    const gp = cl((t - L.words[g[0]][1] + 0.03) / 0.12);
+    cap.style.opacity = 1;
+    cap.style.top = (s.capc ? 860 : s.capt || 1440) + 'px';
+    cap.style.fontSize = (s.capc ? 104 : 82) * (LANG === 'ur' ? 1.35 : 1) + 'px';
+    cap.style.color = s.capdark ? '#111' : '#fff'; cap.classList.toggle('dark', !!s.capdark);
+    cap.style.webkitTextStroke = s.capdark ? '0' : '14px #000';
+    cap.style.transform = `scale(${0.82 + 0.18 * eb(gp)})`;
+  }
+  // flashes
+  let f = 0; [D1, D2, S('open'), TL.endhit].forEach((ft, i) => { if (t >= ft) f = Math.max(f, (i < 2 ? 0.9 : 0.5) * Math.exp(-(t - ft) / 0.07)); });
+  TL.scuts.forEach(ft => { if (t >= ft) f = Math.max(f, 0.28 * Math.exp(-(t - ft) / 0.05)); });
+  flash.style.opacity = f;
+};
+window.TOTAL = TL.total;
+function fit() {
+  SC.forEach(sc => { sc.node.style.display = 'block';
+    sc.node.querySelectorAll('.el.big,.el.chip,.el.tag').forEach(el => {
+      const tr = el.style.transform; el.style.transform = 'none';
+      if (LANG !== 'en' && el.classList.contains('big') && !/[\u0600-\u06FF\u0900-\u097F\u0C00-\u0C7F]/.test(el.textContent)) el.style.lineHeight = '.92';
+      const full = el.style.left === '0px' && el.style.right === '0px';
+      const w = full ? el.scrollWidth : el.offsetWidth, max = full ? 1020 : 1000 - (parseFloat(el.style.left) || 0) * (el.style.left.endsWith('%') ? 0 : 1);
+      if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w * 0.97) + 'px';
+      el.style.transform = tr; });
+    sc.node.style.display = 'none'; });
+}
+const FONTS = { en: [], hi: ['900 80px NDeva'], te: ['900 80px NTel'], ur: ['700 80px NUrdu'] }[LANG] || [];
+window.READY = document.fonts.ready.then(() => Promise.all(['400 80px Anton', '900 80px Mont', '800 40px Mont'].concat(FONTS).map(f => document.fonts.load(f, 'अక ب Aa1')))).then(() => { fit(); render(0); });
+render(0);
+</script>
+</body>
+</html>
