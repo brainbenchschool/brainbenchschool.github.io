@@ -943,6 +943,9 @@ html.dark .alum-btn{border-color:#f3cf7e;color:#f3cf7e}
 .grid{grid-auto-flow:dense}
 html[lang=ur] .alum-txt{direction:rtl;text-align:right}
 .about-media .main img[src*="building"]{object-position:center 35%}
+.hits{display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#f3d58f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hits[hidden]{display:none}.hits svg{width:15px;height:15px}.hits b{font-weight:700;color:#fff}
+@media (max-width:720px){.hits{padding:2px 9px 2px 7px}.tb-right{gap:10px}}
 </style>
 </head>
 <body>
@@ -954,7 +957,7 @@ html[lang=ur] .alum-txt{direction:rtl;text-align:right}
 <div class="topbar">
   <div class="wrap">
     <span class="addr">Shashab Gutta, Mahabubnagar, Telangana<span class="sep">|</span>Nursery to Class X</span>
-    <span class="tb-right"><span><span class="pfx">Admissions enquiries: </span><a href="tel:+917799779913">+91 77997 79913</a></span></span>
+    <span class="tb-right"><span class="hits" hidden title="Visits to this website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>0</b> <span class="hl">visits</span></span><span><span class="pfx">Admissions enquiries: </span><a href="tel:+917799779913">+91 77997 79913</a></span></span>
   </div>
 </div>
 
@@ -2163,6 +2166,26 @@ const UPDATES = [];
   new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['lang'] });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { board.classList.add('lit'); o.disconnect(); } }, { threshold: .3 }).observe(board);
   else board.classList.add('lit');
+})();
+</script>
+<script>
+/* visit counter in the top ribbon (free counter at abacus.jasoncameron.dev; one count per browser session) */
+(() => {
+  const el = document.querySelector('.hits'); if (!el) return;
+  const b = el.querySelector('b'), lab = el.querySelector('.hl'), root = document.documentElement;
+  const L = { en: 'visits', hi: 'विज़िट', te: 'సందర్శనలు', ur: 'وزٹس' };
+  const label = () => { lab.textContent = L[root.lang] || L.en; };
+  let seen = false; try { seen = sessionStorage.getItem('bb-hit') === '1'; } catch (e) {}
+  fetch('https://abacus.jasoncameron.dev/' + (seen ? 'get' : 'hit') + '/brainbenchschool-com/visits')
+    .then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+      const n = +d.value; if (!(n > 0)) return;
+      try { sessionStorage.setItem('bb-hit', '1'); } catch (e) {}
+      label(); el.hidden = false;
+      const t0 = performance.now(), from = Math.max(0, n - Math.min(n, 60));
+      const step = now => { const k = Math.min(1, (now - t0) / 1200), v = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3))); b.textContent = v.toLocaleString('en-IN'); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }).catch(() => {});
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
 </body>
