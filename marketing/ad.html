@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brainbench High School: admissions ad</title>
+<style>
+@font-face{font-family:Newsreader;src:url(../site-v2/assets/fonts/font-newsreader.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Newsreader;src:url(../site-v2/assets/fonts/font-newsreader-italic.woff2) format('woff2');font-style:italic;font-weight:200 800}
+@font-face{font-family:Hanken;src:url(../site-v2/assets/fonts/font-hanken.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:var(--h,1350px);overflow:hidden}
+body{font-family:Hanken,sans-serif;color:#1d1a16;background:#fbf6ee}
+.ad{position:relative;height:100%;display:flex;flex-direction:column;padding:54px 60px 0;background:radial-gradient(900px 600px at 85% 0,#f6dfa6 0,transparent 60%),linear-gradient(#fbf6ee,#f6ecdc)}
+.top{display:flex;align-items:center;gap:18px}
+.top img{width:84px;height:84px}
+.top b{display:block;font-family:Newsreader,serif;font-size:40px;font-weight:700;color:#6e1d38;line-height:1}
+.top span{display:block;font-size:17px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#14233a;margin-top:6px}
+.top i{margin-left:auto;font-family:Newsreader,serif;font-size:22px;color:#a87618;text-align:right;line-height:1.2}
+h1{font-family:Newsreader,serif;font-weight:600;font-size:86px;line-height:.98;letter-spacing:-.02em;color:#14233a;margin-top:30px}
+h1 em{font-style:italic;color:#6e1d38}
+.sub{font-size:27px;color:#4b4339;margin-top:18px;line-height:1.35}
+.sub b{color:#14233a}
+.photo{position:relative;flex:1;min-height:300px;margin-top:30px;border-radius:30px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(60,20,10,.55)}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.stamp{position:absolute;right:26px;top:26px;width:190px;height:190px;border-radius:50%;background:#6e1d38;color:#fff;display:grid;place-content:center;text-align:center;transform:rotate(8deg);box-shadow:0 0 0 8px rgba(255,255,255,.55),0 20px 40px -14px rgba(0,0,0,.5)}
+.stamp b{font-family:Newsreader,serif;font-size:68px;line-height:.9}
+.stamp span{font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.proof{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin-top:26px}
+.card{background:#fff;border-radius:24px;padding:20px 22px;box-shadow:0 14px 34px -24px rgba(60,20,10,.5)}
+.card h3{font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#a87618;font-weight:800;margin-bottom:12px}
+.tops{display:flex;gap:14px}
+.tops div{flex:1;text-align:center}
+.tops img{width:86px;height:86px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 0 0 6px #c99a3e}
+.tops b{display:block;font-family:Newsreader,serif;font-size:34px;color:#6e1d38;line-height:1;margin-top:10px}
+.tops span{font-size:14px;color:#6b6258}
+.docs{display:flex;flex-direction:column;gap:10px}
+.docs div{display:flex;align-items:center;gap:12px}
+.docs img{width:66px;height:66px;border-radius:16px;object-fit:cover;object-position:30% 20%;flex:none}
+.docs b{display:block;font-size:17px;color:#14233a}
+.docs span{font-size:14.5px;color:#6b6258;line-height:1.25}
+.cta{margin:26px -60px 0;padding:28px 60px 34px;background:linear-gradient(100deg,#6e1d38,#8c2c4d);color:#fff;display:flex;align-items:center;gap:26px}
+.cta .l{flex:1}
+.cta small{display:inline-block;background:#f3cf7e;color:#3a1020;font-weight:800;font-size:17px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:6px 16px}
+.cta p{font-family:Newsreader,serif;font-size:40px;line-height:1.1;margin-top:12px}
+.cta .ph{font-size:30px;font-weight:800;margin-top:10px;letter-spacing:.02em}
+.cta .ph span{font-weight:500;font-size:20px;opacity:.85;display:block;letter-spacing:0}
+.qr{background:#fff;border-radius:18px;padding:10px;text-align:center;color:#14233a;font-size:13px;font-weight:700}
+.qr img{width:130px;height:130px;display:block}
+.chair{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:17px;color:#4b4339}
+.chair img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:center 12%;box-shadow:0 0 0 3px #c99a3e}
+.chair b{color:#14233a}
+.story .photo{min-height:520px}
+.story h1{font-size:98px;margin-top:60px}
+.story .proof{margin-top:34px}
+</style>
+</head>
+<body>
+<div class="ad">
+  <div class="top">
+    <img src="../images/crest.png" alt="">
+    <div><b>Brainbench</b><span>High School</span></div>
+    <i>Together We Are<br>Changing Lives</i>
+  </div>
+  <h1>Every student passed.<br><em>Every single one.</em></h1>
+  <p class="sub"><b>100% SSC results</b> · top score <b>563/600</b> · <b>10+</b> students above 500. Former students now study <b>medicine</b>.</p>
+  <div class="photo"><img src="../images/family.webp" alt=""><div class="stamp"><b>100%</b><span>SSC results</span></div></div>
+  <div class="proof">
+    <div class="card"><h3>Our SSC toppers 2024–25</h3><div class="tops">
+      <div><img src="../images/face-563.webp" alt=""><b>563</b><span>Ahmedi Umaima</span></div>
+      <div><img src="../images/face-562.webp" alt=""><b>562</b><span>Mubasshira Aymen</span></div>
+      <div><img src="../images/face-553.webp" alt=""><b>553</b><span>Umme Aiman</span></div>
+    </div></div>
+    <div class="card"><h3>Now future doctors</h3><div class="docs">
+      <div><img src="../images/alum-ayesha.webp" alt=""><p><b>Ahmed Ayesha Imtiyaz</b><span>Dr V R K Medical College, Hyderabad</span></p></div>
+      <div><img src="../images/alum-danish.webp" alt=""><p><b>Mohammed Quizer Danish</b><span>Govt Medical College, Gadwal</span></p></div>
+    </div></div>
+  </div>
+  <div class="chair"><img src="../images/chairman.webp" alt=""><p>Led by Chairman <b>Mohammed Imtiyaz Ahmed</b>, MCA, LLB, MS (USA). Ten years of changing lives in Mahabubnagar.</p></div>
+  <div class="cta">
+    <div class="l">
+      <small>Admissions open · Nursery to Class X</small>
+      <p>Their future starts with one visit.</p>
+      <div class="ph">Call / WhatsApp 77997 79913<span>Shashab Gutta, Mahabubnagar · brainbenchschool.com</span></div>
+    </div>
+    <div class="qr"><img src="../images/qr.png" alt="">Scan to visit</div>
+  </div>
+</div>
+<script>if (location.hash === '#story') { document.documentElement.style.setProperty('--h', '1920px'); document.body.classList.add('story'); }</script>
+</body>
+</html>
