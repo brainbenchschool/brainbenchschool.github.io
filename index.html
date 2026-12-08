@@ -775,10 +775,10 @@ html.dark .lang-menu{background:#16213a}
 @media (max-width:720px){.lang-btn{height:36px;min-width:36px;padding:0 8px}.lang-btn .cur{display:none}.header .wrap{gap:8px}}
 
 /* hero 3D wheel */
-.hwheel{position:relative;height:min(620px,74vh);min-height:500px;perspective:950px;perspective-origin:50% 36%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.hwheel{position:relative;height:min(660px,78vh);min-height:540px;perspective:950px;perspective-origin:50% 36%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .hwheel:active{cursor:grabbing}
-.hw-ring{position:absolute;left:calc(50% + 12px);top:42%;--cw:clamp(150px,13.5vw,204px);width:var(--cw);height:calc(var(--cw) * 1.38);margin:calc(var(--cw) * -.78) 0 0 calc(var(--cw) / -2);transform-style:preserve-3d;--r:calc(var(--cw) * 1.47);transform:rotateY(180deg)}
-.hw-ring figure{position:absolute;inset:0;margin:0;border-radius:18px;overflow:hidden;background:#e9e2d8;transform:rotateY(calc(var(--k) * 45deg)) translateZ(var(--r));backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 34px 50px -30px rgba(40,10,25,.6),0 0 0 1px rgba(255,255,255,.5) inset;-webkit-box-reflect:below 14px linear-gradient(transparent 72%,rgba(255,255,255,.24));cursor:pointer}
+.hw-ring{position:absolute;left:calc(50% + 44px);top:42%;--cw:clamp(160px,14.8vw,214px);width:var(--cw);height:calc(var(--cw) * 1.22);margin:calc(var(--cw) * -.64) 0 0 calc(var(--cw) / -2);transform-style:preserve-3d;--r:calc(var(--cw) * 1.5);transform:rotateY(180deg)}
+.hw-ring figure{position:absolute;inset:0;margin:0;border-radius:18px;overflow:hidden;background:#e9e2d8;transform:rotateY(calc(var(--k) * 36deg)) translateZ(var(--r));backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 34px 50px -30px rgba(40,10,25,.6),0 0 0 1px rgba(255,255,255,.5) inset;-webkit-box-reflect:below 14px linear-gradient(transparent 72%,rgba(255,255,255,.24));cursor:pointer}
 .hw-ring img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .hw-ring figure::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 48%,transparent 62%) calc(var(--g,0) * 100% + 50%) 0/260% 100% no-repeat,linear-gradient(transparent 55%,rgba(20,8,14,calc(.35 - var(--f,1) * .35)));pointer-events:none;mix-blend-mode:soft-light}
 .hw-cap{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:9px 18px 9px 10px;box-shadow:0 10px 30px -14px rgba(40,10,25,.45);white-space:nowrap;z-index:4;font-size:14px;font-weight:600;color:var(--navy)}
@@ -791,8 +791,37 @@ html.dark .lang-menu{background:#16213a}
 html.dark .hw-cap{background:rgba(22,33,58,.92);color:var(--ink)}
 html.dark .hw-ring figure{-webkit-box-reflect:below 14px linear-gradient(transparent 72%,rgba(255,255,255,.12))}
 @media (max-width:1080px){.hwheel{height:560px;min-height:0}}
-@media (max-width:720px){.hwheel{height:470px}.hw-ring{left:50%;width:162px;height:224px;margin:-128px 0 0 -81px;--r:236px}.hw-cap{font-size:13px;bottom:2%}.hwheel .badge{display:none}}
+@media (max-width:720px){.hwheel{height:480px}.hw-ring{left:50%;--cw:178px}.hw-cap{font-size:13px;bottom:2%}.hwheel .badge{display:none}}
 @media (prefers-reduced-motion:reduce){.hw-ring{transform:none}}
+
+/* hero brand block */
+.hero h1.brand-hero{display:flex;align-items:center;gap:clamp(12px,1.8vw,24px);margin:24px 0 26px;font-size:inherit;letter-spacing:0;font-weight:400}
+.bh-crest{width:clamp(78px,9.4vw,142px);height:auto;flex:none;filter:drop-shadow(0 14px 22px rgba(60,12,30,.22));transform-origin:50% 60%}
+.loaded .bh-crest{animation:crestIn 1.2s var(--ease) .25s both}
+@keyframes crestIn{from{transform:scale(.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.bh-text{display:flex;flex-direction:column;min-width:0}
+.bh-name{font-family:var(--serif);font-weight:700;font-size:clamp(44px,6.1vw,92px);line-height:.92;letter-spacing:-.025em;color:var(--maroon);white-space:nowrap}
+.bh-sub{font-family:var(--sans);font-weight:700;font-size:clamp(17px,2.2vw,33px);line-height:1;text-transform:uppercase;color:var(--navy);margin-top:.32em;white-space:nowrap;letter-spacing:.16em}
+.bh-tag{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(14px,1.45vw,20px);color:#b07d22;margin-top:.75em;white-space:nowrap}
+.bh-tag::before{content:"";width:clamp(26px,3.6vw,52px);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold));flex:none}
+.bh-chair{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:10px 22px 10px 10px;background:#fff;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;box-shadow:0 18px 40px -26px rgba(60,12,30,.45)}
+.bh-chair img{width:clamp(70px,6.6vw,96px);height:clamp(70px,6.6vw,96px);border-radius:50%;object-fit:cover;object-position:center 12%;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold)}
+.bh-chair small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b07d22}
+.bh-chair strong{display:block;font-family:var(--serif);font-size:clamp(17px,1.6vw,22px);color:var(--navy);line-height:1.2;margin:2px 0}
+.bh-chair span{font-size:13.5px;color:var(--muted)}
+html.dark .bh-name{color:#f2c3d3}
+html.dark .bh-sub{color:var(--ink)}
+html.dark .bh-tag{color:var(--gold)}
+html.dark .bh-chair{background:#16213a}
+html.dark .bh-chair img{box-shadow:0 0 0 3px #16213a,0 0 0 5px var(--gold)}
+html.dark .bh-chair strong{color:var(--ink)}
+html:is([lang=hi],[lang=te],[lang=ur]) .bh-chair small{letter-spacing:0;font-size:13px}
+html[lang=ur] .bh-tag{font-family:'Noto Nastaliq Urdu',serif;font-style:normal;line-height:2;margin-top:.3em}
+html[lang=hi] .bh-tag{font-family:'Noto Serif Devanagari',serif;font-style:normal}
+html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
+.hw-ring figure.fit img:not(.bgi){object-fit:contain;position:relative;z-index:1}
+.hw-ring figure .bgi{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(16px) brightness(.85) saturate(1.1)}
+@media (max-width:720px){.bh-chair{padding:8px 18px 8px 8px;gap:12px}.bh-chair span{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -860,7 +889,14 @@ html.dark .hw-ring figure{-webkit-box-reflect:below 14px linear-gradient(transpa
   <div class="wrap">
     <div>
       <span class="eyebrow enter d1"><b>Since 2016</b> <span class="greet">Nursery to Class X</span></span>
-      <h1 class="split"><span class="w"><span>Together</span></span> <span class="w"><span style="transition-delay:.08s">we</span></span> <span class="w"><span style="transition-delay:.16s">are</span></span> <span class="w"><span class="accent" style="transition-delay:.28s">changing lives<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 80 2, 200 2, 297 8"/></svg></span></span></h1>
+      <h1 class="brand-hero enter d2" aria-label="Brainbench High School. Together we are changing lives.">
+        <img class="bh-crest" src="images/crest.png" alt="" width="150" height="150">
+        <span class="bh-text"><span class="bh-name">Brainbench</span><span class="bh-sub">High School</span><span class="bh-tag">Together We Are Changing Lives</span></span>
+      </h1>
+      <div class="bh-chair enter d3">
+        <img src="images/chairman.webp" alt="Mohammed Imtiyaz Ahmed, Chairman of Brainbench High School" width="104" height="104">
+        <div><small>Our Chairman</small><strong>Mohammed Imtiyaz Ahmed</strong><span>MCA, LLB, MS (USA)</span></div>
+      </div>
       <p class="hero-lead enter d3">Brainbench High School in Shashab Gutta, Mahabubnagar gives children a caring place to learn, from their first day in Nursery to their Class X board examinations.</p>
       <div class="hero-actions enter d4">
         <a class="btn btn-primary" data-magnetic href="#admissions">Admissions Enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -873,8 +909,8 @@ html.dark .hw-ring figure{-webkit-box-reflect:below 14px linear-gradient(transpa
       </div>
     </div>
     <div class="hwheel enter d3" aria-hidden="true">
-      <div class="hw-ring"><figure style="--k:0" data-src="images/toppers-2024-25.webp"><img src="images/toppers-2024-25.webp" alt="" draggable="false" style="object-position:center 8%"></figure><figure style="--k:1" data-src="images/campus-gate.webp"><img src="images/campus-gate.webp" alt="" draggable="false" style="object-position:center"></figure><figure style="--k:2" data-src="images/chairman.webp"><img src="images/chairman.webp" alt="" draggable="false" style="object-position:center 15%" loading="lazy"></figure><figure style="--k:3" data-src="images/computer-class.webp"><img src="images/computer-class.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:4" data-src="images/celebration.webp"><img src="images/celebration.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:5" data-src="images/storytime.webp"><img src="images/storytime.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:6" data-src="images/recognition.webp"><img src="images/recognition.webp" alt="" draggable="false" style="object-position:center 20%" loading="lazy"></figure><figure style="--k:7" data-src="images/campus.webp"><img src="images/campus.webp" alt="" draggable="false" style="object-position:center 45%"></figure></div>
-      <div class="hw-cap"><b>01</b><i></i><span>SSC toppers 2024–25</span></div>
+      <div class="hw-ring"><figure style="--k:0" data-src="images/toppers-2024-25.webp"><img src="images/toppers-2024-25.webp" alt="" draggable="false" style="object-position:center 8%"></figure><figure style="--k:1" class="fit" data-src="images/ten-years.webp"><img class="bgi" src="images/ten-years.webp" alt="" draggable="false"><img src="images/ten-years.webp" alt="" draggable="false" style="object-position:center"></figure><figure style="--k:2" data-src="images/campus-gate.webp"><img src="images/campus-gate.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:3" data-src="images/chairman.webp"><img src="images/chairman.webp" alt="" draggable="false" style="object-position:center 15%" loading="lazy"></figure><figure style="--k:4" data-src="images/computer-class.webp"><img src="images/computer-class.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:5" data-src="images/celebration.webp"><img src="images/celebration.webp" alt="" draggable="false" style="object-position:center 30%" loading="lazy"></figure><figure style="--k:6" data-src="images/storytime.webp"><img src="images/storytime.webp" alt="" draggable="false" style="object-position:center" loading="lazy"></figure><figure style="--k:7" data-src="images/recognition.webp"><img src="images/recognition.webp" alt="" draggable="false" style="object-position:center 20%" loading="lazy"></figure><figure style="--k:8" data-src="images/campus.webp"><img src="images/campus.webp" alt="" draggable="false" style="object-position:center 45%" loading="lazy"></figure><figure style="--k:9" class="fit" data-src="images/admissions-open.webp"><img class="bgi" src="images/admissions-open.webp" alt="" draggable="false"><img src="images/admissions-open.webp" alt="" draggable="false" style="object-position:center"></figure></div>
+      <div class="hw-cap"><b>01 / 10</b><i></i><span>SSC toppers 2024–25</span></div>
       <div class="badge"><img src="images/crest.png" alt=""><div><strong>Brainbench</strong><span>Est. 2016</span></div></div>
     </div>
   </div>
@@ -1060,6 +1096,7 @@ html.dark .hw-ring figure{-webkit-box-reflect:below 14px linear-gradient(transpa
       <button class="tile t-tall reveal" style="--i:2" data-lightbox="images/campus.webp" data-caption="Our school building"><img src="images/campus.webp" alt="Brainbench school building" loading="lazy"><span>Our campus</span></button>
       <button class="tile reveal" style="--i:3" data-lightbox="images/computer-class.webp" data-caption="Computer lessons"><img src="images/computer-class.webp" alt="Pupils in a computer lesson" loading="lazy"><span>Computer lessons</span></button>
       <button class="tile reveal" style="--i:4" data-lightbox="images/recognition.webp" data-caption="Recognition ceremony"><img src="images/recognition.webp" alt="Students receiving awards" loading="lazy" style="object-position:center 20%"><span>Recognition day</span></button>
+      <button hidden data-lightbox="images/ten-years.webp" data-caption="10 years of academic excellence"></button><button hidden data-lightbox="images/admissions-open.webp" data-caption="Our Brainbench family. Admissions are open"></button>
     </div>
   </div>
   <div class="ring-stage" aria-hidden="true"><div class="ring"><figure style="--k:0"><img src="images/celebration.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:1"><img src="images/storytime.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:2"><img src="images/campus.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:3"><img src="images/computer-class.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:4"><img src="images/recognition.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:5"><img src="images/chairman.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:6"><img src="images/toppers-2024-25.webp" alt="" loading="lazy" draggable="false"></figure><figure style="--k:7"><img src="images/campus-gate.webp" alt="" loading="lazy" draggable="false"></figure></div><p class="ring-hint">Drag to spin</p></div>
@@ -1738,7 +1775,7 @@ html.dark .hw-ring figure{-webkit-box-reflect:below 14px linear-gradient(transpa
 <script>
 (() => {
   document.querySelectorAll('.stat').forEach(st => st.addEventListener('click', () => { if (!matchMedia('(hover:hover)').matches) st.classList.toggle('flipped'); }));
-  const h1 = document.querySelector('.hero h1'), hero = document.querySelector('.hero');
+  const h1 = document.querySelector('.hero .bh-name'), hero = document.querySelector('.hero'); if (!h1) return;
   if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) hero.addEventListener('pointermove', e => {
     const r = h1.getBoundingClientRect(), dx = (r.left + r.width / 2 - e.clientX) / innerWidth, dy = (r.top + r.height / 2 - e.clientY) / innerHeight;
     const dark = document.documentElement.classList.contains('dark'), c = dark ? '0,0,0' : '110,29,56';
@@ -1818,9 +1855,7 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
     loadFont(l); const t = T[l];
     const hrefs = ['#about', '#film', '#academics', '#achievements', '#gallery', '#admissions', '#contact'];
     hrefs.forEach((h, i) => $$(`.nav a[href="${h}"], .mobile-nav a[href="${h}"]`).forEach(a => set(a, t.nav[i])));
-    const h1 = $('.hero h1'); keep(h1); const svg = $('.accent svg', h1).outerHTML;
-    h1.innerHTML = l === 'ur' ? `<span>${t.h1[0]}</span><br><span class="accent">${t.h1[1]}${svg}</span>` : `<span class="w"><span>${t.h1[0]}</span></span> <span class="w"><span class="accent">${t.h1[1]}${svg}</span></span>`;
-    h1.classList.add('tr'); if (l === 'ur') h1.setAttribute('dir', 'rtl');
+    set($('.hero .bh-tag'), t.h1.join(' ')); { const c = $('.bh-chair small'); set(c, { hi: 'हमारे चेयरमैन', te: 'మా చైర్మన్', ur: 'ہمارے چیئرمین' }[l]); }
     set($('.hero-lead'), t.lead); set($('.hero-actions a:nth-child(1)'), t.b1, 'node'); set($('.hero-actions a:nth-child(2)'), t.b2);
     $$('.stat .face:not(.back) > span').forEach((e, i) => set(e, t.stats[i]));
     ['film', 'about', 'chairman', 'journey', 'academics', 'achievements', 'gallery', 'faq', 'contact'].forEach(id => sec(id, t[id]));
@@ -1845,10 +1880,10 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
   const cap = W.querySelector('.hw-cap'), capN = cap.querySelector('b'), capT = cap.querySelector('span'), bar = cap.querySelector('i');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, DWELL = 3200;
   const CAPS = {
-    en: ['SSC toppers 2024–25', 'Our campus', 'Our Chairman', 'Computer lessons', 'Annual celebration', 'Story time', 'Recognition day', 'Our school building'],
-    hi: ['SSC टॉपर्स 2024–25', 'हमारा कैंपस', 'हमारे चेयरमैन', 'कंप्यूटर कक्षाएँ', 'वार्षिक समारोह', 'कहानी का समय', 'सम्मान दिवस', 'हमारा स्कूल भवन'],
-    te: ['SSC టాపర్లు 2024–25', 'మా క్యాంపస్', 'మా చైర్మన్', 'కంప్యూటర్ తరగతులు', 'వార్షికోత్సవం', 'కథల సమయం', 'గుర్తింపు దినోత్సవం', 'మా పాఠశాల భవనం'],
-    ur: ['SSC ٹاپرز 2024–25', 'ہمارا کیمپس', 'ہمارے چیئرمین', 'کمپیوٹر کلاسیں', 'سالانہ جشن', 'کہانی کا وقت', 'اعزاز کا دن', 'ہماری اسکول کی عمارت']
+    en: ['SSC toppers 2024–25', '10 years of academic excellence', 'Our campus', 'Our Chairman', 'Computer lessons', 'Annual celebration', 'Story time', 'Recognition day', 'Our school building', 'Our Brainbench family'],
+    hi: ['SSC टॉपर्स 2024–25', '10 वर्षों की शैक्षणिक उत्कृष्टता', 'हमारा कैंपस', 'हमारे चेयरमैन', 'कंप्यूटर कक्षाएँ', 'वार्षिक समारोह', 'कहानी का समय', 'सम्मान दिवस', 'हमारा स्कूल भवन', 'हमारा ब्रेनबेंच परिवार'],
+    te: ['SSC టాపర్లు 2024–25', '10 సంవత్సరాల విద్యా నైపుణ్యం', 'మా క్యాంపస్', 'మా చైర్మన్', 'కంప్యూటర్ తరగతులు', 'వార్షికోత్సవం', 'కథల సమయం', 'గుర్తింపు దినోత్సవం', 'మా పాఠశాల భవనం', 'మా బ్రెయిన్‌బెంచ్ కుటుంబం'],
+    ur: ['SSC ٹاپرز 2024–25', 'تعلیمی فضیلت کے 10 سال', 'ہمارا کیمپس', 'ہمارے چیئرمین', 'کمپیوٹر کلاسیں', 'سالانہ جشن', 'کہانی کا وقت', 'اعزاز کا دن', 'ہماری اسکول کی عمارت', 'ہمارا برین بینچ خاندان']
   };
   let ang = reduce ? 0 : 200, target = 0, vel = 0, drag = false, moved = 0, lx = 0, lt = 0, hover = false, vis = true, front = -1, t0 = performance.now() + 900, tiltX = 0, tiltY = 0;
   const setCap = (k, force) => {
@@ -1897,6 +1932,13 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
     setCap(best);
   };
   requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(() => {
+  const n = document.querySelector('.bh-name'), sub = document.querySelector('.bh-sub'); if (!n || !sub) return;
+  const fit = () => { sub.style.letterSpacing = '0px'; const chars = sub.textContent.length, extra = n.getBoundingClientRect().width - sub.getBoundingClientRect().width; sub.style.letterSpacing = Math.max(0, extra / (chars - 1)) + 'px'; sub.style.marginRight = '-' + Math.max(0, extra / (chars - 1)) + 'px'; };
+  fit(); (document.fonts && document.fonts.ready || Promise.resolve()).then(fit); addEventListener('resize', fit);
 })();
 </script>
 </body>
