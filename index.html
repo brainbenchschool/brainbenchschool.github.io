@@ -886,6 +886,14 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
 .bb-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a5a12;background:#f6e6c4;border-radius:999px;padding:3px 10px;margin-bottom:6px}
 .bb-list strong{display:block;font-family:var(--serif);font-size:20px;color:#14233a}
 .bb-list p{color:#5d6874;margin-top:4px}
+.bb-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;font-weight:600;color:#6e1d38}
+.bb-meta span{display:inline-flex;align-items:center;gap:6px}
+.bb-meta svg{width:16px;height:16px;flex-shrink:0}
+html.dark .bb-meta{color:#ec9ab6}
+html[lang=hi] :is(.bb-list strong,.bb-empty strong){font-family:'Noto Serif Devanagari',var(--serif)}
+html[lang=te] :is(.bb-list strong,.bb-empty strong){font-family:'Noto Serif Telugu',var(--serif)}
+html[lang=ur] :is(.bb-list strong,.bb-empty strong){font-family:'Noto Nastaliq Urdu',serif;line-height:1.9}
+html:is([lang=hi],[lang=te],[lang=ur]) :is(.bb-tag,.bb-when span,.bb-label){letter-spacing:0}
 .bb-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:40px 24px}
 .bb-empty[hidden],.bb-list[hidden]{display:none}
 .bb-empty svg{width:54px;height:54px;color:#c99a3e;margin-bottom:4px}
@@ -2209,7 +2217,16 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
    To post a notice, add it to UPDATES (newest first); it appears on the board in place of "No updates yet".
    Example: { date: '2026-12-20', tag: 'Event', title: 'Annual Day', text: 'Parents are welcome from 10 am.' }
    tag, title and text can also be given per language: title: { en: 'Annual Day', hi: '…', te: '…', ur: '…' } */
-const UPDATES = [];
+const UPDATES = [
+  { date: '2026-12-14', time: { en: '10:30 am', hi: 'सुबह 10:30 बजे', te: 'ఉదయం 10:30', ur: 'صبح 10:30 بجے' },
+    place: { en: 'Brainbench High School', hi: 'ब्रेनबेंच हाई स्कूल', te: 'బ్రెయిన్‌బెంచ్ హై స్కూల్', ur: 'برین بینچ ہائی اسکول' },
+    tag: { en: 'Health camp', hi: 'स्वास्थ्य शिविर', te: 'ఆరోగ్య శిబిరం', ur: 'طبی کیمپ' },
+    title: { en: 'Dental Screening and Treatment Camp', hi: 'दंत जाँच एवं उपचार शिविर', te: 'దంత పరీక్ష మరియు చికిత్స శిబిరం', ur: 'دانتوں کے معائنے اور علاج کا کیمپ' },
+    text: { en: 'Our school is holding a dental camp with SVS Institute of Dental Sciences to promote oral hygiene and dental health. Qualified dental professionals will examine the students and guide them on proper dental care. Parents, please encourage your children to take part.',
+      hi: 'मुँह की सफ़ाई और दाँतों के स्वास्थ्य को बढ़ावा देने के लिए हमारा स्कूल एसवीएस इंस्टीट्यूट ऑफ़ डेंटल साइंसेज़ के साथ मिलकर दंत शिविर आयोजित कर रहा है। योग्य दंत विशेषज्ञ विद्यार्थियों की जाँच करेंगे और दाँतों की सही देखभाल के बारे में मार्गदर्शन देंगे। अभिभावकों से अनुरोध है कि वे अपने बच्चों को इसमें भाग लेने के लिए प्रोत्साहित करें।',
+      te: 'నోటి పరిశుభ్రత మరియు దంత ఆరోగ్యాన్ని ప్రోత్సహించడానికి మా పాఠశాల ఎస్‌వీఎస్ ఇన్‌స్టిట్యూట్ ఆఫ్ డెంటల్ సైన్సెస్ సహకారంతో దంత శిబిరం నిర్వహిస్తోంది. అర్హత కలిగిన దంత నిపుణులు విద్యార్థులను పరీక్షించి, దంతాల సరైన సంరక్షణపై సూచనలు ఇస్తారు. తల్లిదండ్రులు తమ పిల్లలు ఇందులో పాల్గొనేలా ప్రోత్సహించవలసిందిగా కోరుతున్నాము.',
+      ur: 'منہ کی صفائی اور دانتوں کی صحت کو فروغ دینے کے لیے ہمارا اسکول ایس وی ایس انسٹی ٹیوٹ آف ڈینٹل سائنسز کے اشتراک سے دانتوں کا کیمپ منعقد کر رہا ہے۔ ماہر دندان ساز طلبہ کا معائنہ کریں گے اور دانتوں کی صحیح دیکھ بھال کے بارے میں رہنمائی کریں گے۔ والدین سے گزارش ہے کہ اپنے بچوں کو اس میں حصہ لینے کی ترغیب دیں۔' } }
+];
 (() => {
   const board = document.querySelector('.billboard'); if (!board) return;
   const root = document.documentElement, list = board.querySelector('.bb-list'), empty = board.querySelector('.bb-empty'), dateEl = board.querySelector('.bb-date'), tick = board.querySelector('.bb-ticker div');
@@ -2228,7 +2245,7 @@ const UPDATES = [];
     empty.hidden = UPDATES.length > 0; list.hidden = !UPDATES.length;
     list.innerHTML = UPDATES.map(u => {
       const d = u.date ? new Date(u.date + 'T00:00:00') : null, ok = d && !isNaN(d);
-      return `<li>${ok ? `<time class="bb-when" datetime="${esc(u.date)}"><b>${d.toLocaleDateString(loc, { day: 'numeric' })}</b><span>${esc(d.toLocaleDateString(loc, { month: 'short' }))}</span></time>` : ''}<div>${u.tag ? `<span class="bb-tag">${esc(pick(u.tag))}</span>` : ''}<strong>${esc(pick(u.title))}</strong>${u.text ? `<p>${esc(pick(u.text))}</p>` : ''}</div></li>`;
+      return `<li>${ok ? `<time class="bb-when" datetime="${esc(u.date)}"><b>${d.toLocaleDateString(loc, { day: 'numeric' })}</b><span>${esc(d.toLocaleDateString(loc, { month: 'short' }))}</span></time>` : ''}<div>${u.tag ? `<span class="bb-tag">${esc(pick(u.tag))}</span>` : ''}<strong>${esc(pick(u.title))}</strong>${u.text ? `<p>${esc(pick(u.text))}</p>` : ''}${u.time || u.place ? `<div class="bb-meta">${u.time ? `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${ok ? esc(d.toLocaleDateString(loc, { weekday: 'long' })) + ' · ' : ''}${esc(pick(u.time))}</span>` : ''}${u.place ? `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(pick(u.place))}</span>` : ''}</div>` : ''}</div></li>`;
     }).join('');
   };
   render();
