@@ -179,6 +179,29 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
 .banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--warnbg);color:var(--warn);border:1px solid #ecd7a7;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;font-size:14px}
 .banner span{flex:1;min-width:200px}
 .linkish{display:block;margin-top:14px;border:0;background:none;padding:0;color:var(--maroon);font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:underline}
+.head-btns{display:flex;gap:10px;flex-wrap:wrap}
+.upd-card{padding:18px 20px}
+.upd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.upd-head h2{font-size:19px;margin:0}
+.upd{list-style:none;margin:0;padding:0}
+.upd li{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px dashed #e6dccb;font-size:14.5px}
+.upd li:last-child{border-bottom:0}
+.upd li.link{cursor:pointer}.upd li.link:hover .upd-x{color:var(--maroon);text-decoration:underline}
+.upd li.none{color:var(--muted)}
+.upd-t{flex-shrink:0;width:150px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.upd-day{font-family:var(--sans);font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
+.upd-day:first-child{margin-top:0}
+#updAllList .upd-t{width:80px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 20px;border:2px dashed #d9cdb9;border-radius:16px;background:#fff;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--maroon);background:#fdf8f9}
+.drop svg{width:40px;height:40px;color:var(--maroon);margin-bottom:6px}
+.drop b{font-size:16px}.drop span{font-size:13px;color:var(--muted)}
+.im-warn{margin:0 0 12px;padding-left:20px;color:var(--warn);font-size:13.5px}
+.im-warn:empty{display:none}
+.im-table{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:340px}
+.im-table table{min-width:560px}
+.im-table tbody tr{cursor:default}
+.im-table td{padding:9px 12px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:100;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:var(--bad)}
@@ -193,6 +216,8 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
   main{padding-top:18px}
   .page-head h1{font-size:24px}
   .stat{padding:12px 14px}.stat b{font-size:22px}
+  .head-btns{width:100%}.head-btns .btn{flex:1}
+  .upd li{flex-direction:column;gap:1px}.upd-t{width:auto}
   .bar .grow{min-width:100%}
   .bar .in{flex:1}
   table.cards thead{display:none}
@@ -209,6 +234,7 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
   .gate-card{padding:26px 20px}
 }
 </style>
+<script src="xlsx.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -223,12 +249,12 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
     <p class="sub" id="lgSub">Student records and fees, for school staff only.</p>
     <div class="msg" id="loginMsg" role="alert" hidden></div>
     <form id="loginForm" novalidate>
-      <label class="f" id="lgUser" hidden><span>Username</span><input class="in" name="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="f" id="lgUser"><span>Username</span><input class="in" name="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label class="f"><span id="lgPassLabel">Password</span><span class="pw"><input class="in" name="pass" type="password" autocomplete="current-password" required><button type="button" class="showpw" aria-label="Show password">Show</button></span></label>
       <label class="f" id="lgConfirm" hidden><span>Type the same password again</span><input class="in" name="pass2" type="password" autocomplete="new-password"></label>
       <button class="btn btn-p btn-block" type="submit" id="lgBtn">Sign in</button>
     </form>
-    <button class="linkish" type="button" id="lgForgot" hidden>Forgot the password?</button>
+    <p class="hint" id="lgForgot" hidden>Forgot the password? Ask the person who manages the school website.</p>
     <a class="back" href="/">← Back to the website</a>
   </div>
 </section>
@@ -256,15 +282,23 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
     <section id="t-students">
       <div class="page-head">
         <div><h1>Students</h1><p id="ayNote"></p></div>
-        <button class="btn btn-p" id="addStudent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add student</button>
+        <div class="head-btns">
+          <button class="btn btn-g" id="importBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Upload Excel</button>
+          <button class="btn btn-p" id="addStudent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add student</button>
+        </div>
       </div>
       <div class="banner" id="backupBanner" hidden><span id="backupBannerText"></span><button class="btn btn-g btn-sm" type="button" id="bannerBackup">Download backup</button></div>
       <div class="stats" id="stats"></div>
+      <div class="card upd-card" id="updCard" hidden>
+        <div class="upd-head"><h2>Latest updates</h2><button class="btn btn-g btn-sm" type="button" id="updAll">See all updates</button></div>
+        <ul class="upd" id="updList"></ul>
+      </div>
       <div class="panel">
         <div class="bar">
           <input class="in grow" id="q" type="search" placeholder="Search name, admission no, parent or phone" aria-label="Search students">
           <select class="in" id="fClass" aria-label="Class"></select>
           <select class="in" id="fStatus" aria-label="Status"><option value="active">Studying now</option><option value="left">Left school</option><option value="all">All students</option></select>
+          <select class="in" id="fSort" aria-label="Sort"><option value="class">Sort by class</option><option value="recent">Recently updated</option><option value="name">Sort by name</option></select>
           <label class="check"><input type="checkbox" id="fDues"> Fees pending</label>
           <span class="sp"></span>
           <button class="btn btn-g btn-sm" id="exportCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download list</button>
@@ -328,8 +362,12 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
         </div>
         <p class="hint" id="backupNote"></p>
         <form id="pwForm" style="margin-top:22px;max-width:420px" novalidate>
-          <h2 style="font-size:17px;margin-bottom:10px">Change the admin password</h2>
-          <label class="f"><span>New password</span><input class="in" name="pass" type="password" autocomplete="new-password"></label>
+          <h2 style="font-size:17px;margin-bottom:4px">Change the admin password</h2>
+          <p class="hint" style="margin:0 0 12px">Username: <b>Admin_BBS_1275</b> (this can't be changed)</p>
+          <div class="msg" id="pwMsg" hidden></div>
+          <label class="f"><span>Current password</span><input class="in" name="current" type="password" autocomplete="current-password"></label>
+          <label class="f"><span>New password <i>(at least 6 characters)</i></span><input class="in" name="pass" type="password" autocomplete="new-password"></label>
+          <label class="f"><span>Type the new password again</span><input class="in" name="pass2" type="password" autocomplete="new-password"></label>
           <button class="btn btn-g" type="submit">Change password</button>
         </form>
       </div>
@@ -402,6 +440,34 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
       <button class="btn btn-d" type="button" id="feeClear" hidden>Mark not paid</button>
     </div>
   </form>
+</dialog>
+
+<!-- all updates -->
+<dialog id="dUpdates">
+  <div class="dh"><div style="flex:1;min-width:0"><h2>All updates</h2><p>Every change to students and fees on this computer, newest first.</p></div><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db" id="updAllList"></div>
+</dialog>
+
+<!-- upload from Excel -->
+<dialog id="dImport">
+  <div class="dh"><div style="flex:1;min-width:0"><h2>Upload students from Excel</h2><p>Add new students or update existing ones in one go.</p></div><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db">
+    <div class="msg" id="imMsg" role="alert" hidden></div>
+    <div id="imPick">
+      <label class="drop" id="imDrop"><input type="file" id="imFile" accept=".xlsx,.csv,.xls" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg><b>Choose an Excel file</b><span>or drag it here · .xlsx or .csv</span></label>
+      <p class="hint">Put column names in the first row. These are understood: <b>Student name</b> (needed), Admission no, Class, Section, Date of birth, Parent / guardian, Phone, Address, Joining date, Leaving date, Monthly fee, Notes. Dates can be written like 14-12-2026.</p>
+      <p class="hint">A student already on the list is updated when the admission no matches (or the same name and class). Only cells with something in them change; empty cells leave the old details as they are. You'll see a preview before anything is saved.</p>
+      <button class="btn btn-g btn-sm" type="button" id="imTemplate" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download the Excel template</button>
+    </div>
+    <div id="imPreview" hidden>
+      <div class="fsum" id="imSum"></div>
+      <p class="hint" id="imCols" style="margin:0 0 10px"></p>
+      <ul class="im-warn" id="imWarn"></ul>
+      <div class="im-table"><table><thead><tr><th></th><th>Student</th><th>Class</th><th>Admission no</th><th>Joined</th><th>Phone</th></tr></thead><tbody id="imRows"></tbody></table></div>
+      <p class="hint" id="imMore"></p>
+    </div>
+  </div>
+  <div class="df"><button class="btn btn-p" type="button" id="imGo" hidden>Save</button><button class="btn btn-g" type="button" id="imAgain" hidden>Choose another file</button></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
