@@ -176,6 +176,9 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
 .card h2{font-size:20px;margin-bottom:4px}
 .card>p{margin:0 0 16px;color:var(--muted)}
 
+.banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--warnbg);color:var(--warn);border:1px solid #ecd7a7;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;font-size:14px}
+.banner span{flex:1;min-width:200px}
+.linkish{display:block;margin-top:14px;border:0;background:none;padding:0;color:var(--maroon);font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:underline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:100;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:var(--bad)}
@@ -212,40 +215,20 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
 
 <div class="loading" id="v-loading">Loading…</div>
 
-<!-- one-time connection to the school's Google Sheet -->
-<section class="gate" id="v-setup" hidden>
-  <div class="gate-card wide">
-    <div class="gate-brand"><img src="/images/crest.png" alt=""><div><strong>Brainbench</strong><span>High School · Admin</span></div></div>
-    <h1>Connect the school's Google Sheet</h1>
-    <p class="sub">A one-time setup. Student records and fees will be kept in a Google Sheet in the school's own Google account.</p>
-    <ol class="steps">
-      <li>Signed in to the school's Google account, open a <a href="https://sheets.new" target="_blank" rel="noopener">new Google Sheet</a> and name it <b>Brainbench records</b>.</li>
-      <li>In the sheet, open <b>Extensions › Apps Script</b>. Delete the code already there, paste the script <button class="btn btn-g btn-sm" type="button" id="copyScript">Copy the script</button> and click <b>Save</b>.</li>
-      <li>Go back to the sheet and reload the page. Open the new <b>School admin</b> menu › <b>Add or change admin login</b> and choose a username and password. The first time, Google asks for permission: pick the school account, then <b>Advanced › Go to … (unsafe) › Allow</b>. It's the school's own script.</li>
-      <li>In Apps Script click <b>Deploy › New deployment</b>, choose type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, click <b>Deploy</b> and copy the <b>Web app URL</b>.</li>
-      <li>Paste that URL here.</li>
-    </ol>
-    <div class="msg" id="setupMsg" hidden></div>
-    <form id="setupForm">
-      <label class="f"><span>Web app URL</span><input class="in" name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" required autocomplete="off" spellcheck="false"></label>
-      <button class="btn btn-p btn-block" type="submit">Connect</button>
-    </form>
-    <a class="back" href="/">← Back to the website</a>
-  </div>
-</section>
-
 <!-- sign in -->
 <section class="gate" id="v-login" hidden>
   <div class="gate-card">
     <div class="gate-brand"><img src="/images/crest.png" alt=""><div><strong>Brainbench</strong><span>High School · Mahabubnagar</span></div></div>
-    <h1>Admin sign in</h1>
-    <p class="sub">Student records and fees, for school staff only.</p>
+    <h1 id="lgTitle">Admin sign in</h1>
+    <p class="sub" id="lgSub">Student records and fees, for school staff only.</p>
     <div class="msg" id="loginMsg" role="alert" hidden></div>
     <form id="loginForm" novalidate>
-      <label class="f"><span>Username</span><input class="in" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-      <label class="f"><span>Password</span><span class="pw"><input class="in" name="pass" type="password" autocomplete="current-password" required><button type="button" class="showpw" aria-label="Show password">Show</button></span></label>
-      <button class="btn btn-p btn-block" type="submit">Sign in</button>
+      <label class="f" id="lgUser" hidden><span>Username</span><input class="in" name="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="f"><span id="lgPassLabel">Password</span><span class="pw"><input class="in" name="pass" type="password" autocomplete="current-password" required><button type="button" class="showpw" aria-label="Show password">Show</button></span></label>
+      <label class="f" id="lgConfirm" hidden><span>Type the same password again</span><input class="in" name="pass2" type="password" autocomplete="new-password"></label>
+      <button class="btn btn-p btn-block" type="submit" id="lgBtn">Sign in</button>
     </form>
+    <button class="linkish" type="button" id="lgForgot" hidden>Forgot the password?</button>
     <a class="back" href="/">← Back to the website</a>
   </div>
 </section>
@@ -275,6 +258,7 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
         <div><h1>Students</h1><p id="ayNote"></p></div>
         <button class="btn btn-p" id="addStudent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add student</button>
       </div>
+      <div class="banner" id="backupBanner" hidden><span id="backupBannerText"></span><button class="btn btn-g btn-sm" type="button" id="bannerBackup">Download backup</button></div>
       <div class="stats" id="stats"></div>
       <div class="panel">
         <div class="bar">
@@ -333,7 +317,23 @@ dialog::backdrop{background:rgba(12,20,36,.55);backdrop-filter:blur(2px)}
         </div>
         <button class="btn btn-p" type="submit">Save settings</button>
       </form>
-      <div class="card" style="margin-top:22px">
+      <div class="card" id="localCard" style="margin-top:22px" hidden>
+        <h2>Records on this computer</h2>
+        <p>All records are saved in this browser on this computer only. Nothing is sent over the internet. Download a backup every week and keep it on a pen drive or in Google Drive: if this browser's data is cleared or the computer is changed, the backup brings everything back.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button class="btn btn-p" type="button" id="dlBackup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download backup</button>
+          <button class="btn btn-g" type="button" id="rsBackup">Restore from a backup</button>
+          <button class="btn btn-g" type="button" id="dlFees">Download all fee records (Excel)</button>
+          <input type="file" id="rsFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint" id="backupNote"></p>
+        <form id="pwForm" style="margin-top:22px;max-width:420px" novalidate>
+          <h2 style="font-size:17px;margin-bottom:10px">Change the admin password</h2>
+          <label class="f"><span>New password</span><input class="in" name="pass" type="password" autocomplete="new-password"></label>
+          <button class="btn btn-g" type="submit">Change password</button>
+        </form>
+      </div>
+      <div class="card" id="sheetCard" style="margin-top:22px" hidden>
         <h2>The school's Google Sheet</h2>
         <p>Every record is saved there. You can open it, print it or download it as Excel at any time.</p>
         <a class="btn btn-g" id="sheetLink" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>

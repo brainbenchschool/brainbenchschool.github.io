@@ -1,9 +1,9 @@
 'use strict';
 /* Brainbench admin: student records and fees, saved in the school's Google Sheet through its Apps Script web app. */
 (() => {
-  // The school's Apps Script web app link. While it is empty, each device is asked for it once.
+  // Records are kept in this browser on the office computer. To share them between devices instead,
+  // put the school's Google Apps Script web app link here (see apps-script.txt).
   const API_URL = '';
-  const API_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const CLASSES = ['Nursery', 'LKG', 'UKG', 'Class I', 'Class II', 'Class III', 'Class IV', 'Class V', 'Class VI', 'Class VII', 'Class VIII', 'Class IX', 'Class X'];
@@ -19,12 +19,12 @@
   const classRank = c => { const i = CLASSES.indexOf(c); return i < 0 ? 99 : i; };
   const classLabel = s => s.cls ? s.cls + (s.section ? ' ' + s.section : '') : '';
 
-  const api = () => API_URL || localStorage.getItem('bb-admin-api') || '';
+  const api = () => API_URL;
   let token = sessionStorage.getItem('bb-admin-token') || '';
-  let D = { students: [], fees: [], settings: { start: 6, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], classFees: {}, from: '' }, sheetUrl: '', today: '', user: '' };
+  let D = { students: [], fees: [], settings: { start: 6, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], classFees: {}, from: '' }, sheetUrl: '', today: '', user: '', backupAt: '' };
   let feeIdx = new Map(), loadedAt = 0;
 
-  const show = id => ['v-loading', 'v-setup', 'v-login', 'v-app'].forEach(v => { $('#' + v).hidden = v !== id; });
+  const show = id => ['v-loading', 'v-login', 'v-app'].forEach(v => { $('#' + v).hidden = v !== id; });
   const toastEl = $('#toast');
   let toastT;
   const toast = (m, bad) => { toastEl.textContent = m; toastEl.classList.toggle('bad', !!bad); toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), bad ? 5000 : 2600); };
@@ -34,10 +34,131 @@
     try { return await fn(); } finally { btn.disabled = false; btn.innerHTML = old; }
   }
 
+  /* ---------- records kept on this computer (IndexedDB) ---------- */
+  const idb = (() => {
+    let opened;
+    const open = () => opened || (opened = new Promise((res, rej) => {
+      const r = indexedDB.open('bb-admin', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+      const t = db.transaction('kv', mode), q = fn(t.objectStore('kv'));
+      t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error);
+    }));
+    return { get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)) };
+  })();
+  const blankDb = () => ({ v: 1, students: [], fees: [], settings: {}, auth: null, backupAt: '' });
+  const readDb = async () => Object.assign(blankDb(), (await idb.get('db')) || {});
+  const writeDb = async db => {
+    try { await idb.set('db', db); } catch (e) { throw new Error("Couldn't save on this computer. The browser's storage may be full or blocked."); }
+  };
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+  const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b => b.toString(16).padStart(2, '0')).join('');
+  const pwHash = async (pw, salt) => { let h = salt + '|' + pw; for (let i = 0; i < 300; i++) h = await sha(h + salt); return h; };
+  const nowStamp = () => { const d = new Date(); return `${localToday()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const userErr = m => { const e = new Error(m); e.user = true; return e; };
+  const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
+  const line = (v, max) => clean(v, max).replace(/\n/g, ' ');
+  const isDate = t => /^\d{4}-\d{2}-\d{2}$/.test(t) && !isNaN(new Date(t + 'T00:00:00Z')) && new Date(t + 'T00:00:00Z').toISOString().slice(0, 10) === t;
+  const amount = (v, label, blankOk) => {
+    if ((v === '' || v == null) && blankOk) return '';
+    const n = Number(v === '' || v == null ? 0 : v);
+    if (isNaN(n) || n < 0 || n > 10000000) throw userErr('Please check the ' + label + '.');
+    return Math.round(n * 100) / 100;
+  };
+  const settingsOf = t => ({
+    start: t.start >= 1 && t.start <= 12 ? t.start : 6,
+    months: Array.isArray(t.months) && t.months.length ? t.months : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    classFees: t.classFees && typeof t.classFees === 'object' ? t.classFees : {},
+    from: /^\d{4}-\d{2}$/.test(t.from || '') ? t.from : ''
+  });
+  const viewOf = db => ({ students: db.students, fees: db.fees, settings: settingsOf(db.settings || {}), sheetUrl: '', today: localToday(), backupAt: db.backupAt || '' });
+
+  async function localCall(action, d) {
+    const db = await readDb();
+    if (action === 'status') return { ok: true, hasPassword: !!db.auth };
+    if (action === 'setPassword') {
+      if (db.auth && sessionStorage.getItem('bb-admin-token') !== 'local' && !d.reset) throw userErr('Please sign in first.');
+      if (String(d.pass || '').length < 4) throw userErr('The password needs at least 4 characters.');
+      const salt = rnd(16); db.auth = { s: salt, h: await pwHash(String(d.pass), salt) };
+      await writeDb(db); sessionStorage.setItem('bb-admin-token', 'local');
+      return Object.assign({ ok: true, token: 'local' }, viewOf(db));
+    }
+    if (action === 'login') {
+      if (!db.auth || await pwHash(String(d.pass || ''), db.auth.s) !== db.auth.h) throw userErr('Wrong password.');
+      sessionStorage.setItem('bb-admin-token', 'local');
+      return Object.assign({ ok: true, token: 'local' }, viewOf(db));
+    }
+    if (sessionStorage.getItem('bb-admin-token') !== 'local') return { ok: false, auth: false, error: 'Please sign in again.' };
+    if (action === 'logout') return { ok: true };
+    if (action === 'load') return Object.assign({ ok: true }, viewOf(db));
+    if (action === 'saveStudent') {
+      const t = d.student || {}, o = {
+        admNo: line(t.admNo, 40), name: line(t.name, 120), cls: line(t.cls, 40), section: line(t.section, 20),
+        parent: line(t.parent, 120), phone: line(t.phone, 40), address: clean(t.address, 400), notes: clean(t.notes, 1500)
+      };
+      if (!o.name) throw userErr("Please enter the student's name.");
+      ['dob', 'joined', 'left'].forEach(k => { o[k] = line(t[k], 10); if (o[k] && !isDate(o[k])) throw userErr('Please check the dates.'); });
+      if (o.joined && o.left && o.left < o.joined) throw userErr('The leaving date is before the joining date.');
+      o.fee = amount(t.fee, 'monthly fee', true); o.updated = nowStamp();
+      const i = t.id ? db.students.findIndex(x => x.id === t.id) : -1;
+      if (t.id && i < 0) throw userErr('This student was not found. Please reload the page.');
+      o.id = i >= 0 ? db.students[i].id : 'S' + rnd(5).toUpperCase();
+      if (o.admNo) {
+        const dup = db.students.find(x => x.id !== o.id && x.admNo && x.admNo.toLowerCase() === o.admNo.toLowerCase());
+        if (dup) throw userErr('Admission no ' + o.admNo + ' is already used by ' + dup.name + '.');
+      }
+      if (i >= 0) db.students[i] = o; else db.students.push(o);
+      await writeDb(db); return { ok: true, student: o };
+    }
+    if (action === 'deleteStudent') {
+      db.students = db.students.filter(x => x.id !== d.id); db.fees = db.fees.filter(x => x.studentId !== d.id);
+      await writeDb(db); return { ok: true };
+    }
+    if (action === 'saveFee') {
+      const t = d.fee || {}, o = { studentId: line(t.studentId, 40), month: line(t.month, 7) };
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.month)) throw userErr('Please check the fee month.');
+      if (!db.students.some(x => x.id === o.studentId)) throw userErr('This student was not found. Please reload the page.');
+      o.due = amount(t.due, 'amount due'); o.paid = amount(t.paid, 'amount paid');
+      o.paidOn = line(t.paidOn, 10); if (o.paidOn && !isDate(o.paidOn)) throw userErr('Please check the payment date.');
+      o.mode = line(t.mode, 30); o.receipt = line(t.receipt, 40); o.note = line(t.note, 300); o.updated = nowStamp();
+      db.fees = db.fees.filter(x => !(x.studentId === o.studentId && x.month === o.month)); db.fees.push(o);
+      await writeDb(db); return { ok: true, fee: o };
+    }
+    if (action === 'deleteFee') {
+      db.fees = db.fees.filter(x => !(x.studentId === d.studentId && x.month === d.month));
+      await writeDb(db); return { ok: true };
+    }
+    if (action === 'saveSettings') {
+      const t = d.settings || {}, start = Number(t.start);
+      if (!(start >= 1 && start <= 12 && start % 1 === 0)) throw userErr('Please choose the month the school year starts.');
+      const months = (Array.isArray(t.months) ? t.months : []).map(Number).filter((m, i, a) => m >= 1 && m <= 12 && m % 1 === 0 && a.indexOf(m) === i).sort((a, b) => a - b);
+      if (!months.length) throw userErr('Choose at least one month when fees are charged.');
+      const classFees = {};
+      Object.keys(t.classFees || {}).slice(0, 40).forEach(k => { const v = t.classFees[k]; if (v !== '' && v != null) classFees[line(k, 40)] = amount(v, 'fee for ' + line(k, 40)); });
+      db.settings = { start, months, classFees, from: /^\d{4}-(0[1-9]|1[0-2])$/.test(String(t.from || '')) ? String(t.from) : '' };
+      await writeDb(db); return { ok: true, settings: settingsOf(db.settings) };
+    }
+    if (action === 'backupDone') { db.backupAt = nowStamp(); await writeDb(db); return { ok: true, backupAt: db.backupAt }; }
+    if (action === 'restore') {
+      const b = d.backup || {};
+      if (!Array.isArray(b.students) || !Array.isArray(b.fees)) throw userErr("This file isn't a Brainbench records backup.");
+      db.students = b.students.filter(x => x && x.id && x.name); db.fees = b.fees.filter(x => x && x.studentId && /^\d{4}-\d{2}$/.test(x.month || ''));
+      db.settings = settingsOf(b.settings || {});
+      await writeDb(db); return Object.assign({ ok: true }, viewOf(db));
+    }
+    throw userErr('Unknown request.');
+  }
+
   /* ---------- talking to the Google Sheet ---------- */
   async function call(action, data, url) {
     let res;
-    try {
+    if (!url && !api()) {
+      try { res = await localCall(action, data || {}); }
+      catch (e) { throw e.user ? e : new Error(e && e.message && /storage|save/i.test(e.message) ? e.message : "Couldn't open the records in this browser. Please use Chrome or Edge, and not a private window."); }
+    } else try {
       const r = await fetch(url || api(), { method: 'POST', body: JSON.stringify(Object.assign({ action, token }, data || {})), redirect: 'follow', cache: 'no-store' });
       res = JSON.parse(await r.text());
     } catch (e) {
@@ -49,7 +170,7 @@
   }
   function setData(res) {
     D.students = res.students || []; D.fees = res.fees || []; D.settings = Object.assign(D.settings, res.settings || {});
-    D.sheetUrl = res.sheetUrl || ''; D.today = res.today || ''; if (res.user) D.user = res.user;
+    D.sheetUrl = res.sheetUrl || ''; D.today = res.today || ''; if (res.user) D.user = res.user; D.backupAt = res.backupAt || '';
     indexFees(); loadedAt = Date.now(); renderAll();
   }
   const indexFees = () => { feeIdx = new Map(D.fees.map(f => [f.studentId + '|' + f.month, f])); };
@@ -131,6 +252,9 @@
       <div class="stat ok"><span>Collected in ${esc(MONTHS[+cm.slice(5) - 1])}</span><b>${money(coll)}</b><small>by payment date</small></div>
       <div class="stat bad"><span>Fees pending</span><b>${money(pend)}</b><small>up to ${esc(monthName(cm))}</small></div>
       <div class="stat"><span>Students with fees pending</span><b>${fams}</b><small>since ${esc(monthName(trackFrom()))}</small></div>`;
+    const days = D.backupAt ? Math.floor((new Date(localToday()) - new Date(D.backupAt.slice(0, 10))) / 864e5) : null;
+    $('#backupBanner').hidden = !!api() || !D.students.length || (days !== null && days < 7);
+    $('#backupBannerText').textContent = `Records are saved on this computer only. ${days === null ? 'No backup has been downloaded yet.' : `The last backup was ${days} days ago.`} Download one and keep it safe.`;
     $('#ayNote').textContent = `School year ${ayLabel(ayOf(cm))} · fees counted from ${monthName(trackFrom())}`;
     const list = filteredStudents(), tb = $('#stTable tbody');
     tb.innerHTML = list.map(s => {
@@ -186,6 +310,8 @@
     $('#setFrom').value = trackFrom();
     $('#setFees').innerHTML = CLASSES.map(c => `<label><span>${esc(c)}</span><input class="in" type="number" min="0" step="1" inputmode="numeric" data-cls="${esc(c)}" value="${esc(classFee(c))}" placeholder="₹"></label>`).join('');
     const a = $('#sheetLink'); a.href = D.sheetUrl || '#'; a.hidden = !D.sheetUrl;
+    $('#sheetCard').hidden = !api(); $('#localCard').hidden = !!api();
+    $('#backupNote').textContent = D.backupAt ? 'Last backup downloaded: ' + fmtDate(D.backupAt.slice(0, 10)) + ' at ' + D.backupAt.slice(11) : 'No backup has been downloaded yet.';
   }
 
   function renderAll() {
@@ -212,7 +338,7 @@
     $('#stFees').hidden = !s; $('#stDetailsHead').hidden = !s;
     if (s) renderStudentFees(); else $('#stRemind').hidden = true;
     if (!dS.open) dS.showModal();
-    if (!s) setTimeout(() => f.name.focus(), 50);
+    if (!s) f.name.focus();
   }
   function fillStudentHead() {
     const s = cur.s;
@@ -306,7 +432,7 @@
     $('#feeSave').textContent = f ? 'Save changes' : 'Save payment';
     $('#feeHint').textContent = f ? `Now: ${STATE_LABEL[m.st]}${f.updated ? ' · last changed ' + f.updated : ''}` : 'Not paid yet. Change the amount for a part payment, or set the amount paid to 0 to record a different fee without a payment.';
     dF.showModal();
-    setTimeout(() => el.paid.focus(), 50);
+    el.paid.focus();
   }
   feeForm.addEventListener('submit', async e => {
     e.preventDefault();
@@ -385,21 +511,37 @@
     token = ''; sessionStorage.removeItem('bb-admin-token');
     $$('dialog[open]').forEach(d => d.close());
     D.students = []; D.fees = []; indexFees();
-    $('#loginForm').reset();
-    say($('#loginMsg'), msg || '', good);
-    show('v-login');
+    loginMode(api() ? 'remote' : 'login', msg, good);
+  }
+  let mode = 'login'; // remote | login | create
+  function loginMode(m, msg, good) {
+    mode = m;
+    $('#lgUser').hidden = m !== 'remote'; $('#lgConfirm').hidden = m !== 'create'; $('#lgForgot').hidden = m !== 'login';
+    $('#lgTitle').textContent = m === 'create' ? 'Create the admin password' : 'Admin sign in';
+    $('#lgSub').textContent = m === 'create' ? 'Records are saved on this computer only. Choose a password that opens this page.' : m === 'login' ? 'Enter the admin password to open student records and fees.' : 'Student records and fees, for school staff only.';
+    $('#lgPassLabel').textContent = m === 'create' ? 'New password' : 'Password';
+    $('#lgBtn').textContent = m === 'create' ? 'Create password' : 'Sign in';
+    $('#loginForm').elements.pass.autocomplete = m === 'create' ? 'new-password' : 'current-password';
+    $('#loginForm').reset(); say($('#loginMsg'), msg || '', good);
+    show('v-login'); $('#loginForm').elements.pass.focus();
   }
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target.elements, user = f.user.value.trim(), pass = f.pass.value;
-    if (!user || !pass) { say($('#loginMsg'), 'Please enter your username and password.'); return; }
+    if (mode === 'remote' && !user) { say($('#loginMsg'), 'Please enter your username.'); return; }
+    if (!pass) { say($('#loginMsg'), 'Please enter the password.'); return; }
+    if (mode === 'create' && pass !== f.pass2.value) { say($('#loginMsg'), "The two passwords don't match. Please type them again."); return; }
     say($('#loginMsg'), '');
     try {
-      const res = await busy($('#loginForm button[type=submit]'), 'Signing in…', () => call('login', { user, pass }));
+      const res = await busy($('#lgBtn'), mode === 'create' ? 'Saving…' : 'Signing in…', () => call(mode === 'create' ? 'setPassword' : 'login', { user, pass, reset: mode === 'create' }));
       token = res.token; sessionStorage.setItem('bb-admin-token', token);
-      f.pass.value = '';
+      f.pass.value = ''; f.pass2.value = '';
       setData(res); show('v-app');
+      if (mode === 'create') toast('Password saved. Remember it: you need it to open this page.');
     } catch (err) { say($('#loginMsg'), err.message); f.pass.select(); }
+  });
+  $('#lgForgot').addEventListener('click', () => {
+    if (confirm('Set a new admin password? The student records stay as they are.')) loginMode('create');
   });
   $('.showpw').addEventListener('click', e => {
     const i = $('#loginForm').elements.pass, on = i.type === 'password';
@@ -412,30 +554,46 @@
   $('#refresh').addEventListener('click', () => reload());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - loadedAt > 180000) reload(true); });
 
-  $('#copyScript').addEventListener('click', async e => {
-    const b = e.currentTarget;
-    try {
-      const text = await (await fetch('apps-script.txt', { cache: 'no-store' })).text();
-      await navigator.clipboard.writeText(text);
-      b.textContent = 'Copied ✓';
-    } catch (err) { window.open('apps-script.txt', '_blank', 'noopener'); }
+  /* ---------- backups (records kept on this computer) ---------- */
+  const download = (text, name, type) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  async function backup() {
+    const text = JSON.stringify({ app: 'brainbench-admin', saved: new Date().toISOString(), students: D.students, fees: D.fees, settings: D.settings }, null, 1);
+    download(text, `brainbench-records-${localToday()}.json`, 'application/json');
+    try { const r = await call('backupDone'); D.backupAt = r.backupAt; renderStudents(); renderSettings(); } catch (e) { /* the file was still downloaded */ }
+  }
+  $('#dlBackup').addEventListener('click', backup);
+  $('#bannerBackup').addEventListener('click', backup);
+  $('#rsBackup').addEventListener('click', () => $('#rsFile').click());
+  $('#rsFile').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    let b;
+    try { b = JSON.parse(await file.text()); } catch (err) { toast("This file isn't a Brainbench records backup.", true); return; }
+    if (!b || !Array.isArray(b.students) || !Array.isArray(b.fees)) { toast("This file isn't a Brainbench records backup.", true); return; }
+    const when = b.saved ? new Date(b.saved).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'an unknown date';
+    if (!confirm(`Replace the records on this computer with the backup from ${when}?\n\nThe backup has ${b.students.length} students and ${b.fees.length} fee records. The records on this computer now (${D.students.length} students) will be replaced.`)) return;
+    try { setData(await call('restore', { backup: b })); toast('Backup restored'); } catch (err) { if (!err.handled) toast(err.message, true); }
   });
-  $('#setupForm').addEventListener('submit', async e => {
+  $('#dlFees').addEventListener('click', () => {
+    const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const byId = new Map(D.students.map(x => [x.id, x]));
+    const rows = D.fees.slice().sort((a, b) => a.month.localeCompare(b.month)).map(f => { const st = byId.get(f.studentId) || {}; return [st.admNo, st.name, classLabel(st), monthName(f.month), f.due, f.paid, Math.max(0, (+f.due || 0) - (+f.paid || 0)), f.paidOn, f.mode, f.receipt, f.note]; });
+    const head = ['Admission no', 'Student name', 'Class', 'Fee month', 'Fee', 'Paid', 'Balance', 'Paid on', 'Paid by', 'Receipt no', 'Note'];
+    download('﻿' + [head].concat(rows).map(r => r.map(cell).join(',')).join('\r\n'), `brainbench-fees-${localToday()}.csv`, 'text/csv;charset=utf-8');
+  });
+  $('#pwForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const url = e.target.elements.url.value.trim();
-    if (!API_RE.test(url)) { say($('#setupMsg'), 'That doesn\'t look like the Web app URL. It starts with https://script.google.com/macros/s/ and ends with /exec.'); return; }
-    try {
-      const res = await busy($('#setupForm button'), 'Connecting…', () => call('ping', {}, url));
-      localStorage.setItem('bb-admin-api', url);
-      if (!res.ready) { say($('#setupMsg'), 'Connected. Now add an admin login: in the Google Sheet, open School admin › Add or change admin login. Then reload this page.', true); return; }
-      endSession('Connected to the school\'s Google Sheet. Please sign in.', true);
-    } catch (err) {
-      say($('#setupMsg'), 'That link didn\'t answer. Check that you copied the whole Web app URL and that "Who has access" is set to Anyone.');
-    }
+    const i = e.target.elements.pass;
+    try { await busy(e.target.querySelector('button'), 'Saving…', () => call('setPassword', { pass: i.value })); i.value = ''; toast('Password changed'); }
+    catch (err) { if (!err.handled) toast(err.message, true); }
   });
 
   /* ---------- start ---------- */
-  if (!api()) show('v-setup');
-  else if (!token) show('v-login');
-  else call('load').then(res => { setData(res); show('v-app'); }).catch(err => { if (!err.handled) endSession(err.message); });
+  const start = () => call('load').then(res => { setData(res); show('v-app'); }).catch(err => { if (!err.handled) endSession(err.message); });
+  if (api()) { if (token) start(); else loginMode('remote'); }
+  else localCall('status').then(st => { if (!st.hasPassword) loginMode('create'); else if (token === 'local') start(); else loginMode('login'); })
+    .catch(() => { loginMode('login', "This browser can't keep records. Please open this page in Chrome or Edge, and not in a private window."); });
 })();
