@@ -890,6 +890,10 @@ html[lang=te] .bh-tag{font-family:'Noto Serif Telugu',serif;font-style:normal}
 .bb-meta span{display:inline-flex;align-items:center;gap:6px}
 .bb-meta svg{width:16px;height:16px;flex-shrink:0}
 html.dark .bb-meta{color:#ec9ab6}
+.foot-end{display:inline-flex;align-items:center;gap:18px;flex-wrap:wrap}
+.admin-link{display:inline-flex;align-items:center;gap:6px;color:inherit;opacity:.8;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:3px 11px 3px 9px;font-size:.92em;transition:opacity .2s}
+.admin-link:hover{opacity:1}
+.admin-link svg{width:13px;height:13px}
 html[lang=hi] :is(.bb-list strong,.bb-empty strong){font-family:'Noto Serif Devanagari',var(--serif)}
 html[lang=te] :is(.bb-list strong,.bb-empty strong){font-family:'Noto Serif Telugu',var(--serif)}
 html[lang=ur] :is(.bb-list strong,.bb-empty strong){font-family:'Noto Nastaliq Urdu',serif;line-height:1.9}
@@ -1434,7 +1438,7 @@ html.dark .hfb{background:#16213a;color:#ec9ab6}
   <div class="wordmark" aria-hidden="true">Brainbench</div>
   <div class="wrap bottom">
     <span>© <span id="year">2026</span> Brainbench High School. All rights reserved.</span>
-    <span>brainbenchschool.com</span>
+    <span class="foot-end">brainbenchschool.com<a class="admin-link" href="/admin/" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Admin login</span></a></span>
   </div>
 </footer>
 
@@ -2124,7 +2128,7 @@ faq:['سوالات','والدین کے لیے جوابات'],contact:['رابط�
     ['ask', 'updates', 'film', 'about', 'chairman', 'journey', 'academics', 'achievements', 'next', 'gallery', 'faq', 'contact'].forEach(id => sec(id, t[id]));
     const ac = $('.adm-card'); set($('.h2', ac), t.adm[0], 'h2'); set($('.adm-card > div > p'), t.adm[1]);
     const f = $('#enquiry'); set($('h3', f), t.form[0]); $$('label > span', f).forEach((sp, i) => i < 4 && set(sp, t.form[i + 1], 'node')); set($('button[type=submit]', f), t.form[5], 'node');
-    set($('#ask .pp-actions .btn-primary'), t.b1, 'node'); set($('#ask .pp-call'), t.call, 'node'); set($('.mobile-nav a[href="#updates"]'), t.navUp);
+    set($('#ask .pp-actions .btn-primary'), t.b1, 'node'); set($('#ask .pp-call'), t.call, 'node'); set($('.mobile-nav a[href="#updates"]'), t.navUp); set($('.admin-link span'), ({ hi: 'एडमिन लॉगिन', te: 'అడ్మిన్ లాగిన్', ur: 'ایڈمن لاگ ان' })[l] || 'Admin login');
     if (t.fb) { const fb = $('#feedback'), F = t.fb; set($('h3', fb), F[0]); const ty = $$('.fb-type span', fb); set(ty[0], F[1]); set(ty[1], F[2]);
       const sp = $$(':scope > label > span, .fb-row label > span', fb); set(sp[0], F[3], 'node'); set(sp[1], F[4], 'node'); set(sp[2], F[5], 'node'); set(sp[3], F[6], 'node');
       $$('.opt', fb).forEach(o => set(o, F[11])); $$('select option[value=""]', fb).forEach(o => set(o, F[12]));
