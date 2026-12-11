@@ -4,6 +4,11 @@
   // Records are kept in this browser on the office computer. To share them between devices instead,
   // put the school's Google Apps Script web app link here (see apps-script.txt).
   const API_URL = '';
+  // The one admin account. Its default password must be changed at the first sign-in.
+  const ADMIN_USER = 'Admin_BBS_1275';
+  const DEFAULT_PW = { s: 'bbs-admin-default', h: '3b15f99e4c33b3e75018565aa47bb6ce6210da49ea5e4db83777d4ffe77c5e90' };
+  const FIELDS = ['admNo', 'name', 'cls', 'section', 'dob', 'parent', 'phone', 'address', 'joined', 'left', 'fee', 'notes'];
+  const FIELD_LABEL = { admNo: 'admission no', name: 'name', cls: 'class', section: 'section', dob: 'date of birth', parent: 'parent', phone: 'phone', address: 'address', joined: 'joining date', left: 'leaving date', fee: 'monthly fee', notes: 'notes' };
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const CLASSES = ['Nursery', 'LKG', 'UKG', 'Class I', 'Class II', 'Class III', 'Class IV', 'Class V', 'Class VI', 'Class VII', 'Class VIII', 'Class IX', 'Class X'];
@@ -21,7 +26,7 @@
 
   const api = () => API_URL;
   let token = sessionStorage.getItem('bb-admin-token') || '';
-  let D = { students: [], fees: [], settings: { start: 6, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], classFees: {}, from: '' }, sheetUrl: '', today: '', user: '', backupAt: '' };
+  let D = { students: [], fees: [], settings: { start: 6, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], classFees: {}, from: '' }, sheetUrl: '', today: '', user: '', backupAt: '', log: [] };
   let feeIdx = new Map(), loadedAt = 0;
 
   const show = id => ['v-loading', 'v-login', 'v-app'].forEach(v => { $('#' + v).hidden = v !== id; });
@@ -48,7 +53,7 @@
     }));
     return { get: k => tx('readonly', st => st.get(k)), set: (k, v) => tx('readwrite', st => st.put(v, k)) };
   })();
-  const blankDb = () => ({ v: 1, students: [], fees: [], settings: {}, auth: null, backupAt: '' });
+  const blankDb = () => ({ v: 1, students: [], fees: [], settings: {}, auth: null, backupAt: '', log: [] });
   const readDb = async () => Object.assign(blankDb(), (await idb.get('db')) || {});
   const writeDb = async db => {
     try { await idb.set('db', db); } catch (e) { throw new Error("Couldn't save on this computer. The browser's storage may be full or blocked."); }
@@ -74,35 +79,63 @@
     classFees: t.classFees && typeof t.classFees === 'object' ? t.classFees : {},
     from: /^\d{4}-\d{2}$/.test(t.from || '') ? t.from : ''
   });
-  const viewOf = db => ({ students: db.students, fees: db.fees, settings: settingsOf(db.settings || {}), sheetUrl: '', today: localToday(), backupAt: db.backupAt || '' });
+  const viewOf = db => ({ students: db.students, fees: db.fees, settings: settingsOf(db.settings || {}), sheetUrl: '', today: localToday(), backupAt: db.backupAt || '', log: db.log || [], user: ADMIN_USER });
+  const addLog = (db, text, sid) => { db.log = [{ at: nowStamp(), text, sid: sid || '' }].concat(db.log || []).slice(0, 1000); };
+  const changedFields = (a, b) => FIELDS.filter(k => String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k]));
+  const nameKey = x => String(x.name || '').trim().toLowerCase().replace(/\s+/g, ' ') + '|' + String(x.cls || '').toLowerCase();
+  function matchStudent(list, r) {
+    if (r.admNo) { const m = list.find(x => x.admNo && x.admNo.toLowerCase() === String(r.admNo).toLowerCase()); if (m) return m; }
+    return list.find(x => nameKey(x) === nameKey(r) && (!r.admNo || !x.admNo)) || null;
+  }
+  function cleanStudent(t) {
+    const o = {
+      admNo: line(t.admNo, 40), name: line(t.name, 120), cls: line(t.cls, 40), section: line(t.section, 20),
+      parent: line(t.parent, 120), phone: line(t.phone, 40), address: clean(t.address, 400), notes: clean(t.notes, 1500)
+    };
+    if (!o.name) throw userErr("Please enter the student's name.");
+    ['dob', 'joined', 'left'].forEach(k => { o[k] = line(t[k], 10); if (o[k] && !isDate(o[k])) throw userErr('Please check the dates.'); });
+    if (o.joined && o.left && o.left < o.joined) throw userErr('The leaving date is before the joining date.');
+    o.fee = amount(t.fee, 'monthly fee', true);
+    return o;
+  }
+  const feeText = o => o.due === 0 ? 'set to no fee' : o.paid >= o.due ? 'paid ' + money(o.paid) : o.paid > 0 ? `part paid, ${money(o.paid)} of ${money(o.due)}` : `set to ${money(o.due)}, not paid`;
+  const failKey = 'bb-admin-fails';
 
   async function localCall(action, d) {
     const db = await readDb();
-    if (action === 'status') return { ok: true, hasPassword: !!db.auth };
-    if (action === 'setPassword') {
-      if (db.auth && sessionStorage.getItem('bb-admin-token') !== 'local' && !d.reset) throw userErr('Please sign in first.');
-      if (String(d.pass || '').length < 4) throw userErr('The password needs at least 4 characters.');
-      const salt = rnd(16); db.auth = { s: salt, h: await pwHash(String(d.pass), salt) };
-      await writeDb(db); sessionStorage.setItem('bb-admin-token', 'local');
-      return Object.assign({ ok: true, token: 'local' }, viewOf(db));
-    }
+    const signedIn = sessionStorage.getItem('bb-admin-token') === 'local', must = sessionStorage.getItem('bb-admin-must') === '1';
+    const checkPw = async pw => db.auth ? await pwHash(String(pw || ''), db.auth.s) === db.auth.h : await pwHash(String(pw || ''), DEFAULT_PW.s) === DEFAULT_PW.h;
+    if (action === 'status') return { ok: true, signedIn, must };
     if (action === 'login') {
-      if (!db.auth || await pwHash(String(d.pass || ''), db.auth.s) !== db.auth.h) throw userErr('Wrong password.');
+      let f = {}; try { f = JSON.parse(localStorage.getItem(failKey) || '{}'); } catch (e) { /* ignore */ }
+      if (f.until && f.until > Date.now()) throw userErr(`Too many wrong attempts. Please wait ${Math.ceil((f.until - Date.now()) / 1000)} seconds and try again.`);
+      const okUser = String(d.user || '').trim().toLowerCase() === ADMIN_USER.toLowerCase();
+      if (!(await checkPw(d.pass)) || !okUser) {
+        f.n = (f.n || 0) + 1; if (f.n >= 5) { f = { until: Date.now() + 60000 }; }
+        localStorage.setItem(failKey, JSON.stringify(f));
+        throw userErr('Wrong username or password.');
+      }
+      localStorage.removeItem(failKey);
       sessionStorage.setItem('bb-admin-token', 'local');
-      return Object.assign({ ok: true, token: 'local' }, viewOf(db));
+      if (!db.auth) sessionStorage.setItem('bb-admin-must', '1'); else sessionStorage.removeItem('bb-admin-must');
+      return Object.assign({ ok: true, token: 'local', must: !db.auth }, viewOf(db));
     }
-    if (sessionStorage.getItem('bb-admin-token') !== 'local') return { ok: false, auth: false, error: 'Please sign in again.' };
-    if (action === 'logout') return { ok: true };
+    if (!signedIn) return { ok: false, auth: false, error: 'Please sign in again.' };
+    if (action === 'logout') { sessionStorage.removeItem('bb-admin-must'); return { ok: true }; }
+    if (action === 'setPassword') {
+      if (!must && !(await checkPw(d.current))) throw userErr('The current password is wrong.');
+      const pw = String(d.pass || '');
+      if (pw.length < 6) throw userErr('The new password needs at least 6 characters.');
+      if (await pwHash(pw, DEFAULT_PW.s) === DEFAULT_PW.h) throw userErr('Please choose a password different from the default one.');
+      const salt = rnd(16); db.auth = { s: salt, h: await pwHash(pw, salt) };
+      addLog(db, 'Admin password changed');
+      await writeDb(db); sessionStorage.removeItem('bb-admin-must');
+      return Object.assign({ ok: true }, viewOf(db));
+    }
+    if (must) return { ok: false, must: true, error: 'Please choose your own password first.' };
     if (action === 'load') return Object.assign({ ok: true }, viewOf(db));
     if (action === 'saveStudent') {
-      const t = d.student || {}, o = {
-        admNo: line(t.admNo, 40), name: line(t.name, 120), cls: line(t.cls, 40), section: line(t.section, 20),
-        parent: line(t.parent, 120), phone: line(t.phone, 40), address: clean(t.address, 400), notes: clean(t.notes, 1500)
-      };
-      if (!o.name) throw userErr("Please enter the student's name.");
-      ['dob', 'joined', 'left'].forEach(k => { o[k] = line(t[k], 10); if (o[k] && !isDate(o[k])) throw userErr('Please check the dates.'); });
-      if (o.joined && o.left && o.left < o.joined) throw userErr('The leaving date is before the joining date.');
-      o.fee = amount(t.fee, 'monthly fee', true); o.updated = nowStamp();
+      const t = d.student || {}, o = cleanStudent(t);
       const i = t.id ? db.students.findIndex(x => x.id === t.id) : -1;
       if (t.id && i < 0) throw userErr('This student was not found. Please reload the page.');
       o.id = i >= 0 ? db.students[i].id : 'S' + rnd(5).toUpperCase();
@@ -110,26 +143,54 @@
         const dup = db.students.find(x => x.id !== o.id && x.admNo && x.admNo.toLowerCase() === o.admNo.toLowerCase());
         if (dup) throw userErr('Admission no ' + o.admNo + ' is already used by ' + dup.name + '.');
       }
-      if (i >= 0) db.students[i] = o; else db.students.push(o);
-      await writeDb(db); return { ok: true, student: o };
+      if (i >= 0) {
+        const ch = changedFields(db.students[i], o);
+        if (!ch.length) return { ok: true, student: db.students[i], log: db.log };
+        o.updated = nowStamp(); db.students[i] = o;
+        addLog(db, `Updated ${o.name}: ${ch.map(k => FIELD_LABEL[k]).join(', ')}`, o.id);
+      } else {
+        o.updated = nowStamp(); db.students.push(o);
+        addLog(db, `Added ${o.name}${o.cls ? ' (' + classLabel(o) + ')' : ''}`, o.id);
+      }
+      await writeDb(db); return { ok: true, student: o, log: db.log };
+    }
+    if (action === 'importStudents') {
+      const rows = Array.isArray(d.rows) ? d.rows.slice(0, 5000) : [];
+      let added = 0, updated = 0, skipped = 0;
+      rows.forEach(r => {
+        const m = matchStudent(db.students, r);
+        const merged = m ? Object.assign({}, m, Object.fromEntries(FIELDS.filter(k => r[k] !== '' && r[k] != null).map(k => [k, r[k]]))) : r;
+        let o; try { o = cleanStudent(merged); } catch (e) { skipped++; return; }
+        if (o.admNo && db.students.some(x => x !== m && x.admNo && x.admNo.toLowerCase() === o.admNo.toLowerCase())) { skipped++; return; }
+        if (m) { if (changedFields(m, o).length) { Object.assign(m, o, { updated: nowStamp() }); updated++; } }
+        else { o.id = 'S' + rnd(5).toUpperCase(); o.updated = nowStamp(); db.students.push(o); added++; }
+      });
+      addLog(db, `Uploaded ${line(d.file, 80) || 'an Excel file'}: ${added} new, ${updated} updated${skipped ? ', ' + skipped + ' skipped' : ''}`);
+      await writeDb(db); return Object.assign({ ok: true, added, updated, skipped }, viewOf(db));
     }
     if (action === 'deleteStudent') {
+      const gone = db.students.find(x => x.id === d.id);
+      if (gone) addLog(db, `Deleted ${gone.name}${gone.cls ? ' (' + classLabel(gone) + ')' : ''} and their fee records`);
       db.students = db.students.filter(x => x.id !== d.id); db.fees = db.fees.filter(x => x.studentId !== d.id);
-      await writeDb(db); return { ok: true };
+      await writeDb(db); return { ok: true, log: db.log };
     }
     if (action === 'saveFee') {
       const t = d.fee || {}, o = { studentId: line(t.studentId, 40), month: line(t.month, 7) };
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.month)) throw userErr('Please check the fee month.');
-      if (!db.students.some(x => x.id === o.studentId)) throw userErr('This student was not found. Please reload the page.');
+      const st = db.students.find(x => x.id === o.studentId);
+      if (!st) throw userErr('This student was not found. Please reload the page.');
       o.due = amount(t.due, 'amount due'); o.paid = amount(t.paid, 'amount paid');
       o.paidOn = line(t.paidOn, 10); if (o.paidOn && !isDate(o.paidOn)) throw userErr('Please check the payment date.');
       o.mode = line(t.mode, 30); o.receipt = line(t.receipt, 40); o.note = line(t.note, 300); o.updated = nowStamp();
       db.fees = db.fees.filter(x => !(x.studentId === o.studentId && x.month === o.month)); db.fees.push(o);
-      await writeDb(db); return { ok: true, fee: o };
+      addLog(db, `${st.name}: ${monthName(o.month)} fee ${feeText(o)}`, st.id);
+      await writeDb(db); return { ok: true, fee: o, log: db.log };
     }
     if (action === 'deleteFee') {
+      const st = db.students.find(x => x.id === d.studentId);
+      if (st && /^\d{4}-\d{2}$/.test(d.month || '')) addLog(db, `${st.name}: ${monthName(d.month)} payment removed`, st.id);
       db.fees = db.fees.filter(x => !(x.studentId === d.studentId && x.month === d.month));
-      await writeDb(db); return { ok: true };
+      await writeDb(db); return { ok: true, log: db.log };
     }
     if (action === 'saveSettings') {
       const t = d.settings || {}, start = Number(t.start);
@@ -138,8 +199,9 @@
       if (!months.length) throw userErr('Choose at least one month when fees are charged.');
       const classFees = {};
       Object.keys(t.classFees || {}).slice(0, 40).forEach(k => { const v = t.classFees[k]; if (v !== '' && v != null) classFees[line(k, 40)] = amount(v, 'fee for ' + line(k, 40)); });
+      addLog(db, 'Fee settings changed');
       db.settings = { start, months, classFees, from: /^\d{4}-(0[1-9]|1[0-2])$/.test(String(t.from || '')) ? String(t.from) : '' };
-      await writeDb(db); return { ok: true, settings: settingsOf(db.settings) };
+      await writeDb(db); return { ok: true, settings: settingsOf(db.settings), log: db.log };
     }
     if (action === 'backupDone') { db.backupAt = nowStamp(); await writeDb(db); return { ok: true, backupAt: db.backupAt }; }
     if (action === 'restore') {
@@ -147,6 +209,8 @@
       if (!Array.isArray(b.students) || !Array.isArray(b.fees)) throw userErr("This file isn't a Brainbench records backup.");
       db.students = b.students.filter(x => x && x.id && x.name); db.fees = b.fees.filter(x => x && x.studentId && /^\d{4}-\d{2}$/.test(x.month || ''));
       db.settings = settingsOf(b.settings || {});
+      if (Array.isArray(b.log)) db.log = b.log.filter(x => x && x.at && x.text).slice(0, 1000);
+      addLog(db, `Restored a backup (${db.students.length} students)`);
       await writeDb(db); return Object.assign({ ok: true }, viewOf(db));
     }
     throw userErr('Unknown request.');
@@ -164,13 +228,15 @@
     } catch (e) {
       throw new Error("Couldn't reach the school's Google Sheet. Check the internet connection and try again.");
     }
+    if (res.must && !res.ok) { loginMode('change', res.error); const e = new Error(res.error); e.handled = true; throw e; }
     if (res.auth === false) { endSession(res.error); const e = new Error(res.error); e.handled = true; throw e; }
     if (!res.ok) throw new Error(res.error || 'Something went wrong. Please try again.');
+    if (Array.isArray(res.log)) D.log = res.log;
     return res;
   }
   function setData(res) {
     D.students = res.students || []; D.fees = res.fees || []; D.settings = Object.assign(D.settings, res.settings || {});
-    D.sheetUrl = res.sheetUrl || ''; D.today = res.today || ''; if (res.user) D.user = res.user; D.backupAt = res.backupAt || '';
+    D.sheetUrl = res.sheetUrl || ''; D.today = res.today || ''; if (res.user) D.user = res.user; D.backupAt = res.backupAt || ''; D.log = res.log || [];
     indexFees(); loadedAt = Date.now(); renderAll();
   }
   const indexFees = () => { feeIdx = new Map(D.fees.map(f => [f.studentId + '|' + f.month, f])); };
@@ -231,8 +297,9 @@
   const sorted = list => list.slice().sort((a, b) => classRank(a.cls) - classRank(b.cls) || (a.cls || '').localeCompare(b.cls || '') || (a.section || '').localeCompare(b.section || '') || a.name.localeCompare(b.name));
 
   function filteredStudents() {
-    const q = $('#q').value.trim().toLowerCase(), c = $('#fClass').value, st = $('#fStatus').value, onlyDues = $('#fDues').checked;
-    return sorted(D.students).filter(s => {
+    const q = $('#q').value.trim().toLowerCase(), c = $('#fClass').value, st = $('#fStatus').value, onlyDues = $('#fDues').checked, by = $('#fSort').value;
+    const base = by === 'recent' ? D.students.slice().sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || ''))) : by === 'name' ? D.students.slice().sort((a, b) => a.name.localeCompare(b.name)) : sorted(D.students);
+    return base.filter(s => {
       if (c && s.cls !== c) return false;
       if (st === 'active' && !isActive(s)) return false;
       if (st === 'left' && isActive(s)) return false;
@@ -256,11 +323,12 @@
     $('#backupBanner').hidden = !!api() || !D.students.length || (days !== null && days < 7);
     $('#backupBannerText').textContent = `Records are saved on this computer only. ${days === null ? 'No backup has been downloaded yet.' : `The last backup was ${days} days ago.`} Download one and keep it safe.`;
     $('#ayNote').textContent = `School year ${ayLabel(ayOf(cm))} · fees counted from ${monthName(trackFrom())}`;
+    renderUpdates();
     const list = filteredStudents(), tb = $('#stTable tbody');
     tb.innerHTML = list.map(s => {
       const d = dues(s);
       return `<tr data-id="${esc(s.id)}" tabindex="0">
-        <td><span class="nm">${esc(s.name)}</span>${isActive(s) ? '' : '<span class="left-tag">Left</span>'}<span class="sub">${s.admNo ? esc('Adm ' + s.admNo) : ''}<span class="m-only">${s.admNo ? ' · ' : ''}${esc(classLabel(s))}</span></span></td>
+        <td><span class="nm">${esc(s.name)}</span>${isActive(s) ? '' : '<span class="left-tag">Left</span>'}<span class="sub">${s.admNo ? esc('Adm ' + s.admNo) : ''}<span class="m-only">${s.admNo ? ' · ' : ''}${esc(classLabel(s))}</span>${$('#fSort').value === 'recent' && s.updated ? `${s.admNo ? ' · ' : ''}updated ${esc(ago(s.updated))}` : ''}</span></td>
         <td class="hide-m">${esc(classLabel(s))}</td>
         <td class="hide-m">${esc(s.parent)}<span class="sub">${esc(s.phone)}</span></td>
         <td class="hide-m">${esc(fmtDate(s.joined))}</td>
@@ -270,9 +338,40 @@
     }).join('');
     const empty = $('#stEmpty');
     empty.hidden = list.length > 0;
-    empty.innerHTML = D.students.length ? '<strong>No students match</strong>Try a different search or filter.' : '<strong>No students yet</strong>Click “Add student” to add the first one.';
+    empty.innerHTML = D.students.length ? '<strong>No students match</strong>Try a different search or filter.' : '<strong>No students yet</strong>Click “Add student”, or “Upload Excel” to add many at once.';
     $('#stTable').hidden = !list.length;
   }
+
+  /* ---------- latest updates ---------- */
+  const time12 = st => { let h = +st.slice(11, 13); const m = st.slice(14, 16), ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${m} ${ap}`; };
+  function ago(st) {
+    if (!st) return '';
+    const d = st.slice(0, 10), mins = (Date.now() - new Date(st.replace(' ', 'T'))) / 60000;
+    if (st.length > 10 && mins >= 0 && mins < 1) return 'just now';
+    if (st.length > 10 && mins >= 0 && mins < 60) return Math.floor(mins) + ' min ago';
+    const yest = (() => { const x = new Date(); x.setDate(x.getDate() - 1); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; })();
+    const day = d === localToday() ? 'today' : d === yest ? 'yesterday' : fmtDate(d);
+    return st.length > 10 ? `${day}, ${time12(st)}` : day;
+  }
+  const dayLabel = d => { const a = ago(d); return a.charAt(0).toUpperCase() + a.slice(1); };
+  const updItem = (e, timeOnly) => `<li${e.sid && D.students.some(x => x.id === e.sid) ? ` data-sid="${esc(e.sid)}" tabindex="0" class="link"` : ''}><span class="upd-t">${esc(timeOnly ? time12(e.at) : ago(e.at))}</span><span class="upd-x">${esc(e.text)}</span></li>`;
+  function renderUpdates() {
+    const L = D.log || [];
+    $('#updCard').hidden = !!api();
+    $('#updList').innerHTML = L.length ? L.slice(0, 6).map(e => updItem(e)).join('') : '<li class="none">No changes yet. Every student and fee change will be listed here.</li>';
+    $('#updAll').hidden = !L.length;
+  }
+  function openUpdates() {
+    const L = D.log || [], groups = [];
+    L.forEach(e => { const d = e.at.slice(0, 10); if (!groups.length || groups[groups.length - 1].d !== d) groups.push({ d, items: [] }); groups[groups.length - 1].items.push(e); });
+    $('#updAllList').innerHTML = groups.map(g => `<h3 class="upd-day">${esc(dayLabel(g.d))}</h3><ul class="upd">${g.items.map(e => updItem(e, true)).join('')}</ul>`).join('') || '<p class="hint">No changes yet.</p>';
+    $('#dUpdates').showModal();
+  }
+  const updClick = e => { const li = e.target.closest('li[data-sid]'); if (!li) return; const st = D.students.find(x => x.id === li.dataset.sid); if (st) { if ($('#dUpdates').open) $('#dUpdates').close(); openStudent(st); } };
+  $('#updList').addEventListener('click', updClick);
+  $('#updAllList').addEventListener('click', updClick);
+  ['#updList', '#updAllList'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') updClick(e); }));
+  $('#updAll').addEventListener('click', openUpdates);
 
   /* ---------- fees by month ---------- */
   function renderFeesTab() {
@@ -467,20 +566,161 @@
   };
   rowOpen('#stTable', s => s && openStudent(s));
   rowOpen('#fmTable', s => s && openFee(s, $('#fMonth').value || curMonth()));
-  ['#q', '#fClass', '#fStatus', '#fDues'].forEach(id => $(id).addEventListener('input', renderStudents));
+  ['#q', '#fClass', '#fStatus', '#fDues', '#fSort'].forEach(id => $(id).addEventListener('input', renderStudents));
   ['#fMonth', '#fmClass', '#fmStatus'].forEach(id => $(id).addEventListener('input', renderFeesTab));
   $('#addStudent').addEventListener('click', () => openStudent(null));
 
-  $('#exportCsv').addEventListener('click', () => {
-    const cell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const head = ['Admission no', 'Student name', 'Class', 'Section', 'Parent / guardian', 'Phone', 'Joining date', 'Leaving date', 'Monthly fee', 'Months pending', 'Amount pending', 'Pending months'];
-    const rows = filteredStudents().map(s => { const d = dues(s); return [s.admNo, s.name, s.cls, s.section, s.parent, s.phone, s.joined, s.left, s.fee, d.n, d.amt, d.list.map(monthName).join('; ')]; });
-    const csv = '﻿' + [head].concat(rows).map(r => r.map(cell).join(',')).join('\r\n');
+  const dmy = iso => iso ? iso.split('-').reverse().join('-') : '';
+  const saveBlob = (blob, name) => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `brainbench-students-${today()}.csv`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  const TEMPLATE_HEAD = ['Student name', 'Admission no', 'Class', 'Section', 'Date of birth', 'Parent / guardian', 'Phone', 'Address', 'Joining date', 'Leaving date', 'Monthly fee', 'Notes'];
+  $('#exportCsv').addEventListener('click', () => {
+    const head = TEMPLATE_HEAD.concat(['Months pending', 'Amount pending', 'Pending months', 'Last updated']);
+    const rows = filteredStudents().map(s => { const d = dues(s); return [s.name, s.admNo, s.cls, s.section, dmy(s.dob), s.parent, s.phone, s.address, dmy(s.joined), dmy(s.left), s.fee === '' ? '' : +s.fee, s.notes, d.n, d.amt, d.list.map(monthName).join(', '), s.updated || '']; });
+    saveBlob(XL.write('Students', [head].concat(rows), [26, 14, 11, 9, 14, 24, 16, 30, 14, 14, 12, 26, 15, 15, 34, 18]), `brainbench-students-${today()}.xlsx`);
+  });
+
+
+  /* ---------- upload students from Excel ---------- */
+  const HEADS = {
+    name: ['studentname', 'nameofthestudent', 'studentsname', 'student', 'name', 'pupilname', 'fullname', 'nameofstudent'],
+    admNo: ['admissionno', 'admissionnumber', 'admno', 'admnno', 'admissionnum', 'admnum', 'admission', 'admid', 'studentid', 'enrollmentno', 'enrolmentno'],
+    cls: ['class', 'std', 'standard', 'grade', 'classname', 'classsection'],
+    section: ['section', 'sec', 'div', 'division'],
+    dob: ['dateofbirth', 'dob', 'birthdate', 'birthday', 'dateofbirthddmmyyyy'],
+    parent: ['parentguardian', 'parentname', 'parent', 'guardian', 'guardianname', 'parentsname', 'fathername', 'fathersname', 'father', 'mothername', 'mothersname', 'mother'],
+    phone: ['phone', 'phoneno', 'phonenumber', 'mobile', 'mobileno', 'mobilenumber', 'contact', 'contactno', 'contactnumber', 'whatsapp', 'whatsappno', 'whatsappnumber', 'cell', 'parentphone', 'parentmobile'],
+    address: ['address', 'residentialaddress', 'homeaddress', 'addr'],
+    joined: ['joiningdate', 'dateofjoining', 'admissiondate', 'dateofadmission', 'doj', 'doa', 'joined', 'joinedon', 'joiningdateddmmyyyy'],
+    left: ['leavingdate', 'dateofleaving', 'left', 'lefton', 'dol', 'tcdate', 'dateleft', 'leavingdateddmmyyyy'],
+    fee: ['monthlyfee', 'fee', 'fees', 'tuitionfee', 'monthlyfees', 'feepermonth', 'monthlytuitionfee'],
+    notes: ['notes', 'note', 'remarks', 'remark', 'comments']
+  };
+  const normHead = h => String(h == null ? '' : h).replace(/\(.*?\)/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  function normClass(v) {
+    const t = String(v == null ? '' : v).trim(); if (!t) return { cls: '' };
+    const one = x => {
+      const k = x.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (/^(nursery|nur|pg|playgroup|prenursery)$/.test(k)) return 'Nursery';
+      if (k === 'lkg') return 'LKG'; if (k === 'ukg') return 'UKG';
+      const m = k.replace(/^(class|std|standard|grade|cls)/, '').replace(/(st|nd|rd|th)$/, '');
+      if (/^\d+$/.test(m) && +m >= 1 && +m <= 10) return 'Class ' + ROMAN[+m - 1];
+      const r = ROMAN.indexOf(m.toUpperCase()); return r >= 0 ? 'Class ' + ROMAN[r] : '';
+    };
+    const whole = one(t); if (whole) return { cls: whole };
+    const sp = t.match(/^(.*?)[\s\-\/]*\(?([A-Ea-e])\)?$/);
+    if (sp && one(sp[1])) return { cls: one(sp[1]), section: sp[2].toUpperCase() };
+    return { cls: t.slice(0, 40) };
+  }
+  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const monthNo = w => MON[String(w).slice(0, 3).toLowerCase()];
+  function toIso(v) {
+    if (v === '' || v == null) return '';
+    if (typeof v === 'number') {
+      if (v > 1000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5); return d.toISOString().slice(0, 10); }
+      return null;
+    }
+    const t = String(v).trim().replace(/\s+/g, ' ');
+    let m, y, mo, d;
+    if ((m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) [y, mo, d] = [+m[1], +m[2], +m[3]];
+    else if ((m = t.match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{2}|\d{4})$/))) [d, mo, y] = [+m[1], +m[2], +m[3]];
+    else if ((m = t.match(/^(\d{1,2})(?:st|nd|rd|th)?[-\/. ,]*([A-Za-z]{3,9})[-\/. ,]*(\d{2}|\d{4})$/)) && monthNo(m[2])) [d, mo, y] = [+m[1], monthNo(m[2]), +m[3]];
+    else if ((m = t.match(/^([A-Za-z]{3,9})[ .-]*(\d{1,2})(?:st|nd|rd|th)?,? *(\d{4})$/)) && monthNo(m[1])) [mo, d, y] = [monthNo(m[1]), +m[2], +m[3]];
+    else return null;
+    if (y < 100) y += y < 50 ? 2000 : 1900;
+    const iso = `${y}-${pad(mo)}-${pad(d)}`;
+    return isDate(iso) ? iso : null;
+  }
+  const im = { rows: [], file: '' };
+  function parseSheet(grid) {
+    let best = { score: 0 };
+    for (let r = 0; r < Math.min(grid.length, 12); r++) {
+      const heads = (grid[r] || []).map(normHead), map = {};
+      Object.keys(HEADS).forEach(k => { for (const syn of HEADS[k]) { const i = heads.indexOf(syn); if (i >= 0 && !Object.values(map).includes(i)) { map[k] = i; break; } } });
+      const score = Object.keys(map).length;
+      if (map.name !== undefined && score > best.score) best = { score, r, map };
+    }
+    if (best.map === undefined) throw new Error("Couldn't find a “Student name” column. Put the column names in the first row, or use the template.");
+    const out = [], warn = [];
+    let skipped = 0;
+    for (let r = best.r + 1; r < grid.length; r++) {
+      const row = grid[r] || [], get = k => best.map[k] === undefined ? '' : row[best.map[k]];
+      if (!row.some(c => String(c == null ? '' : c).trim() !== '')) continue;
+      const name = String(get('name') == null ? '' : get('name')).trim().replace(/\s+/g, ' ');
+      if (!name) { skipped++; if (warn.length < 6) warn.push(`Row ${r + 1}: no student name, so it was skipped.`); continue; }
+      const o = { name };
+      const txt = k => { const v = get(k); return typeof v === 'number' ? String(v) : String(v == null ? '' : v).trim(); };
+      o.admNo = txt('admNo'); o.parent = txt('parent'); o.address = txt('address'); o.notes = txt('notes'); o.section = txt('section');
+      o.phone = txt('phone').replace(/\.0+$/, '');
+      const c = normClass(get('cls')); o.cls = c.cls; if (c.section && !o.section) o.section = c.section;
+      ['dob', 'joined', 'left'].forEach(k => {
+        const raw = get(k), iso = toIso(raw);
+        if (iso === null) { o[k] = ''; if (warn.length < 6) warn.push(`Row ${r + 1}: couldn't read the ${FIELD_LABEL[k]} “${raw}”, so it was left empty.`); }
+        else o[k] = iso;
+      });
+      if (o.joined && o.left && o.left < o.joined) { o.left = ''; if (warn.length < 6) warn.push(`Row ${r + 1}: the leaving date is before the joining date, so it was left empty.`); }
+      const fv = get('fee'), fn = typeof fv === 'number' ? fv : Number(String(fv == null ? '' : fv).replace(/rs\.?|inr|₹|,|\s|\/-/gi, ''));
+      if (String(fv == null ? '' : fv).trim() === '') o.fee = '';
+      else if (isNaN(fn) || fn < 0) { o.fee = ''; if (warn.length < 6) warn.push(`Row ${r + 1}: couldn't read the monthly fee “${fv}”, so it was left empty.`); }
+      else o.fee = fn;
+      o.row = r + 1;
+      out.push(o);
+    }
+    return { rows: out, warn, skipped, cols: Object.keys(best.map).map(k => FIELD_LABEL[k]) };
+  }
+  function resetImport() {
+    im.rows = []; im.file = '';
+    $('#imPick').hidden = false; $('#imPreview').hidden = true; $('#imGo').hidden = true; $('#imAgain').hidden = true;
+    say($('#imMsg'), '');
+  }
+  async function takeFile(file) {
+    if (!file) return;
+    say($('#imMsg'), '');
+    let grid;
+    try { grid = await XL.read(file); }
+    catch (e) { say($('#imMsg'), e.message === 'old-xls' ? 'This is an old Excel file (.xls). Open it in Excel and use File › Save As › Excel Workbook (.xlsx), then upload that.' : "Couldn't read this file. Please upload an Excel file (.xlsx) or a .csv file."); return; }
+    let p;
+    try { p = parseSheet(grid); } catch (e) { say($('#imMsg'), e.message); return; }
+    if (!p.rows.length) { say($('#imMsg'), 'No students were found in this file.'); return; }
+    let added = 0, updated = 0, same = 0;
+    const work = D.students.map(x => Object.assign({}, x)), seen = [];
+    p.rows.forEach(r => {
+      const m = matchStudent(work.concat(seen), r);
+      if (!m) { if (r.fee === '' && classFee(r.cls) !== '') r.fee = classFee(r.cls); r.tag = 'new'; added++; seen.push(r); return; }
+      const merged = Object.assign({}, m); FIELDS.forEach(k => { if (r[k] !== '' && r[k] != null) merged[k] = r[k]; });
+      r.changes = changedFields(m, merged); r.tag = r.changes.length ? 'update' : 'same';
+      if (r.changes.length) { updated++; Object.assign(m, merged); } else same++;
+    });
+    im.rows = p.rows; im.file = file.name;
+    $('#imSum').innerHTML = `<span><b>${esc(file.name)}</b></span><span>New students: <b>${added}</b></span><span>Updated: <b>${updated}</b></span>${same ? `<span>No change: <b>${same}</b></span>` : ''}${p.skipped ? `<span class="bad">Skipped: <b>${p.skipped}</b></span>` : ''}`;
+    $('#imCols').textContent = 'Columns found: ' + p.cols.join(', ') + '.';
+    $('#imWarn').innerHTML = p.warn.map(w => `<li>${esc(w)}</li>`).join('');
+    const show = p.rows.slice(0, 12);
+    $('#imRows').innerHTML = show.map(r => `<tr><td><span class="chip ${r.tag === 'new' ? 's-paid' : r.tag === 'update' ? 's-part' : 's-nofee'}">${r.tag === 'new' ? 'New' : r.tag === 'update' ? 'Update' : 'Same'}</span></td><td><span class="nm">${esc(r.name)}</span>${r.changes && r.changes.length ? `<span class="sub">${esc(r.changes.map(k => FIELD_LABEL[k]).join(', '))}</span>` : ''}</td><td>${esc(classLabel(r))}</td><td>${esc(r.admNo)}</td><td>${esc(fmtDate(r.joined))}</td><td>${esc(r.phone)}</td></tr>`).join('');
+    $('#imMore').textContent = p.rows.length > show.length ? `…and ${p.rows.length - show.length} more rows.` : '';
+    $('#imPick').hidden = true; $('#imPreview').hidden = false; $('#imAgain').hidden = false;
+    const go = $('#imGo'); go.hidden = !(added + updated); go.textContent = `Save ${added + updated} ${added + updated === 1 ? 'student' : 'students'}`;
+    if (!(added + updated)) say($('#imMsg'), 'Everything in this file is already up to date.', true);
+  }
+  $('#importBtn').addEventListener('click', () => { resetImport(); $('#dImport').showModal(); });
+  $('#imFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeFile(f); });
+  const drop = $('#imDrop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
+  $('#imAgain').addEventListener('click', resetImport);
+  $('#imTemplate').addEventListener('click', () => saveBlob(XL.write('Students', [TEMPLATE_HEAD], [26, 14, 11, 9, 14, 24, 16, 30, 14, 14, 12, 26]), 'brainbench-students-template.xlsx'));
+  $('#imGo').addEventListener('click', async () => {
+    const rows = im.rows.filter(r => r.tag !== 'same').map(r => Object.fromEntries(FIELDS.map(k => [k, r[k] == null ? '' : r[k]])));
+    try {
+      const res = await busy($('#imGo'), 'Saving…', () => call('importStudents', { rows, file: im.file }));
+      setData(res); $('#dImport').close();
+      toast(`Saved: ${res.added} new, ${res.updated} updated${res.skipped ? `, ${res.skipped} skipped` : ''}`);
+    } catch (err) { if (!err.handled) say($('#imMsg'), err.message); }
   });
 
   /* ---------- tabs ---------- */
@@ -513,35 +753,38 @@
     D.students = []; D.fees = []; indexFees();
     loginMode(api() ? 'remote' : 'login', msg, good);
   }
-  let mode = 'login'; // remote | login | create
+  let mode = 'login'; // remote | login | change
   function loginMode(m, msg, good) {
     mode = m;
-    $('#lgUser').hidden = m !== 'remote'; $('#lgConfirm').hidden = m !== 'create'; $('#lgForgot').hidden = m !== 'login';
-    $('#lgTitle').textContent = m === 'create' ? 'Create the admin password' : 'Admin sign in';
-    $('#lgSub').textContent = m === 'create' ? 'Records are saved on this computer only. Choose a password that opens this page.' : m === 'login' ? 'Enter the admin password to open student records and fees.' : 'Student records and fees, for school staff only.';
-    $('#lgPassLabel').textContent = m === 'create' ? 'New password' : 'Password';
-    $('#lgBtn').textContent = m === 'create' ? 'Create password' : 'Sign in';
-    $('#loginForm').elements.pass.autocomplete = m === 'create' ? 'new-password' : 'current-password';
+    $('#lgUser').hidden = m === 'change'; $('#lgConfirm').hidden = m !== 'change'; $('#lgForgot').hidden = m !== 'login';
+    $('#lgTitle').textContent = m === 'change' ? 'Choose your own password' : 'Admin sign in';
+    $('#lgSub').textContent = m === 'change' ? 'You signed in with the default password. Choose a new password to continue: at least 6 characters.' : 'Student records and fees, for school staff only.';
+    $('#lgPassLabel').textContent = m === 'change' ? 'New password' : 'Password';
+    $('#lgBtn').textContent = m === 'change' ? 'Save password and continue' : 'Sign in';
+    $('#loginForm').elements.pass.autocomplete = m === 'change' ? 'new-password' : 'current-password';
     $('#loginForm').reset(); say($('#loginMsg'), msg || '', good);
-    show('v-login'); $('#loginForm').elements.pass.focus();
+    show('v-login'); (m === 'change' ? $('#loginForm').elements.pass : $('#loginForm').elements.user).focus();
   }
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target.elements, user = f.user.value.trim(), pass = f.pass.value;
-    if (mode === 'remote' && !user) { say($('#loginMsg'), 'Please enter your username.'); return; }
+    if (mode !== 'change' && !user) { say($('#loginMsg'), 'Please enter the username.'); return; }
     if (!pass) { say($('#loginMsg'), 'Please enter the password.'); return; }
-    if (mode === 'create' && pass !== f.pass2.value) { say($('#loginMsg'), "The two passwords don't match. Please type them again."); return; }
+    if (mode === 'change' && pass !== f.pass2.value) { say($('#loginMsg'), "The two passwords don't match. Please type them again."); return; }
     say($('#loginMsg'), '');
     try {
-      const res = await busy($('#lgBtn'), mode === 'create' ? 'Saving…' : 'Signing in…', () => call(mode === 'create' ? 'setPassword' : 'login', { user, pass, reset: mode === 'create' }));
+      if (mode === 'change') {
+        const res = await busy($('#lgBtn'), 'Saving…', () => call('setPassword', { pass }));
+        f.pass.value = ''; f.pass2.value = '';
+        setData(res); show('v-app'); toast('Password saved. Use it every time you sign in.');
+        return;
+      }
+      const res = await busy($('#lgBtn'), 'Signing in…', () => call('login', { user, pass }));
       token = res.token; sessionStorage.setItem('bb-admin-token', token);
-      f.pass.value = ''; f.pass2.value = '';
+      f.pass.value = '';
+      if (res.must) { loginMode('change'); return; }
       setData(res); show('v-app');
-      if (mode === 'create') toast('Password saved. Remember it: you need it to open this page.');
-    } catch (err) { say($('#loginMsg'), err.message); f.pass.select(); }
-  });
-  $('#lgForgot').addEventListener('click', () => {
-    if (confirm('Set a new admin password? The student records stay as they are.')) loginMode('create');
+    } catch (err) { if (!err.handled) { say($('#loginMsg'), err.message); f.pass.select(); } }
   });
   $('.showpw').addEventListener('click', e => {
     const i = $('#loginForm').elements.pass, on = i.type === 'password';
@@ -578,22 +821,24 @@
     try { setData(await call('restore', { backup: b })); toast('Backup restored'); } catch (err) { if (!err.handled) toast(err.message, true); }
   });
   $('#dlFees').addEventListener('click', () => {
-    const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const byId = new Map(D.students.map(x => [x.id, x]));
     const rows = D.fees.slice().sort((a, b) => a.month.localeCompare(b.month)).map(f => { const st = byId.get(f.studentId) || {}; return [st.admNo, st.name, classLabel(st), monthName(f.month), f.due, f.paid, Math.max(0, (+f.due || 0) - (+f.paid || 0)), f.paidOn, f.mode, f.receipt, f.note]; });
     const head = ['Admission no', 'Student name', 'Class', 'Fee month', 'Fee', 'Paid', 'Balance', 'Paid on', 'Paid by', 'Receipt no', 'Note'];
-    download('﻿' + [head].concat(rows).map(r => r.map(cell).join(',')).join('\r\n'), `brainbench-fees-${localToday()}.csv`, 'text/csv;charset=utf-8');
+    saveBlob(XL.write('Fees', [head].concat(rows.map(r => r.map((v, i) => i === 7 ? dmy(v) : (i >= 4 && i <= 6 ? +v || 0 : v)))), [14, 26, 12, 16, 10, 10, 10, 13, 14, 12, 24]), `brainbench-fees-${localToday()}.xlsx`);
   });
   $('#pwForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const i = e.target.elements.pass;
-    try { await busy(e.target.querySelector('button'), 'Saving…', () => call('setPassword', { pass: i.value })); i.value = ''; toast('Password changed'); }
-    catch (err) { if (!err.handled) toast(err.message, true); }
+    const f = e.target.elements;
+    if (f.pass.value !== f.pass2.value) { say($('#pwMsg'), "The two new passwords don't match."); return; }
+    try {
+      const res = await busy(e.target.querySelector('button'), 'Saving…', () => call('setPassword', { current: f.current.value, pass: f.pass.value }));
+      e.target.reset(); say($('#pwMsg'), 'Password changed. Use the new password next time you sign in.', true); D.log = res.log || D.log; renderUpdates();
+    } catch (err) { if (!err.handled) say($('#pwMsg'), err.message); }
   });
 
   /* ---------- start ---------- */
   const start = () => call('load').then(res => { setData(res); show('v-app'); }).catch(err => { if (!err.handled) endSession(err.message); });
   if (api()) { if (token) start(); else loginMode('remote'); }
-  else localCall('status').then(st => { if (!st.hasPassword) loginMode('create'); else if (token === 'local') start(); else loginMode('login'); })
+  else localCall('status').then(st => { if (st.signedIn && st.must) loginMode('change'); else if (st.signedIn) start(); else loginMode('login'); })
     .catch(() => { loginMode('login', "This browser can't keep records. Please open this page in Chrome or Edge, and not in a private window."); });
 })();
