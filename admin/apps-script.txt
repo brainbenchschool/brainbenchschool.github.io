@@ -1,0 +1,358 @@
+/**
+ * Brainbench High School: student records and fees
+ * The Google Apps Script that saves the admin page's records in the school's Google Sheet.
+ *
+ * One-time setup:
+ *  1. Signed in to the school's Google account, open a new Google Sheet.
+ *  2. Extensions > Apps Script. Replace everything there with this file, then click Save.
+ *  3. Reload the sheet. Use the new "School admin" menu > "Add or change admin login".
+ *  4. In Apps Script: Deploy > New deployment > Web app.
+ *     Execute as: Me. Who has access: Anyone. Click Deploy and copy the Web app URL.
+ *
+ * Passwords are never stored: only a salted hash, in this script's private properties.
+ */
+
+const STUDENT_FIELDS = [
+  ['id', 'Record ID'], ['admNo', 'Admission no'], ['name', 'Student name'], ['cls', 'Class'], ['section', 'Section'],
+  ['dob', 'Date of birth'], ['parent', 'Parent / guardian'], ['phone', 'Phone'], ['address', 'Address'],
+  ['joined', 'Joining date'], ['left', 'Leaving date'], ['fee', 'Monthly fee'], ['notes', 'Notes'], ['updated', 'Last updated']
+];
+const FEE_FIELDS = [
+  ['studentId', 'Student record ID'], ['name', 'Student name'], ['month', 'Fee month'], ['due', 'Amount due'], ['paid', 'Amount paid'],
+  ['paidOn', 'Paid on'], ['mode', 'Payment mode'], ['receipt', 'Receipt no'], ['note', 'Note'], ['updated', 'Last updated']
+];
+const DATES = { dob: 1, joined: 1, left: 1, paidOn: 1 };
+const NUMS = { fee: 1, due: 1, paid: 1 };
+const SESSION_SECONDS = 6 * 60 * 60;
+const MAX_FAILS = 5;
+
+/* ---------- menu in the Google Sheet ---------- */
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('School admin')
+    .addItem('Add or change admin login', 'addLogin')
+    .addItem('Remove an admin login', 'removeLogin')
+    .addItem('Sign everyone out', 'signOutAll')
+    .addToUi();
+}
+
+function addLogin() {
+  const ui = SpreadsheetApp.getUi();
+  setupSheets_();
+  const u = ui.prompt('Admin login', 'Choose a username, for example: office', ui.ButtonSet.OK_CANCEL);
+  if (u.getSelectedButton() !== ui.Button.OK) return;
+  const user = u.getResponseText().trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,30}$/.test(user)) { ui.alert('A username needs 3 to 30 letters or numbers, with no spaces. Nothing was changed.'); return; }
+  const p = ui.prompt('Admin login', 'Choose a password for "' + user + '" (at least 8 characters).', ui.ButtonSet.OK_CANCEL);
+  if (p.getSelectedButton() !== ui.Button.OK) return;
+  const pass = p.getResponseText();
+  if (pass.length < 8) { ui.alert('The password needs at least 8 characters. Nothing was changed.'); return; }
+  const all = logins_(), had = !!all[user], salt = Utilities.getUuid();
+  all[user] = { s: salt, h: hash_(pass, salt), v: had ? (all[user].v || 1) + 1 : 1 };
+  saveLogins_(all);
+  ui.alert(had
+    ? 'The password for "' + user + '" was changed. Anyone signed in as "' + user + '" has been signed out.'
+    : 'Admin login "' + user + '" is ready. It can sign in at brainbenchschool.com/admin once the web app is deployed.');
+}
+
+function removeLogin() {
+  const ui = SpreadsheetApp.getUi(), all = logins_(), names = Object.keys(all);
+  if (!names.length) { ui.alert('There are no admin logins yet.'); return; }
+  const u = ui.prompt('Remove an admin login', 'Logins: ' + names.join(', ') + '\n\nType the username to remove:', ui.ButtonSet.OK_CANCEL);
+  if (u.getSelectedButton() !== ui.Button.OK) return;
+  const user = u.getResponseText().trim().toLowerCase();
+  if (!all[user]) { ui.alert('There is no login called "' + user + '". Nothing was changed.'); return; }
+  delete all[user];
+  saveLogins_(all);
+  ui.alert('"' + user + '" was removed and signed out.');
+}
+
+function signOutAll() {
+  const all = logins_();
+  Object.keys(all).forEach(k => { all[k].v = (all[k].v || 1) + 1; });
+  saveLogins_(all);
+  SpreadsheetApp.getUi().alert('Everyone has been signed out of the admin page.');
+}
+
+/* ---------- web app ---------- */
+
+function doGet() {
+  return ContentService.createTextOutput('The Brainbench admin service is running.');
+}
+
+function doPost(e) {
+  let out;
+  try {
+    out = handle_(JSON.parse(e.postData.contents));
+  } catch (err) {
+    out = { ok: false, error: err && err.user ? err.message : 'Something went wrong on the school sheet: ' + (err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function handle_(req) {
+  const a = req.action;
+  if (a === 'ping') return { ok: true, ready: Object.keys(logins_()).length > 0 };
+  if (a === 'login') { const s = login_(req); return Object.assign({ ok: true }, s, data_()); }
+  const user = auth_(req.token);
+  if (!user) return { ok: false, auth: false, error: 'Your session has ended. Please sign in again.' };
+  if (a === 'logout') { CacheService.getScriptCache().remove('t_' + req.token); return { ok: true }; }
+  if (a === 'load') return Object.assign({ ok: true, user: user }, data_());
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (a === 'saveStudent') return { ok: true, student: saveStudent_(req.student || {}) };
+    if (a === 'deleteStudent') { deleteStudent_(String(req.id || '')); return { ok: true }; }
+    if (a === 'saveFee') return { ok: true, fee: saveFee_(req.fee || {}) };
+    if (a === 'deleteFee') { deleteFee_(String(req.studentId || ''), String(req.month || '')); return { ok: true }; }
+    if (a === 'saveSettings') return { ok: true, settings: saveSettings_(req.settings || {}) };
+  } finally {
+    lock.releaseLock();
+  }
+  throw err_('Unknown request.');
+}
+
+/* ---------- sign-in ---------- */
+
+function logins_() { return JSON.parse(PropertiesService.getScriptProperties().getProperty('logins') || '{}'); }
+function saveLogins_(all) { PropertiesService.getScriptProperties().setProperty('logins', JSON.stringify(all)); }
+
+function hash_(pass, salt) {
+  let h = salt + '|' + pass;
+  for (let i = 0; i < 1000; i++) {
+    h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + salt, Utilities.Charset.UTF_8)
+      .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+  }
+  return h;
+}
+
+function login_(req) {
+  const user = String(req.user || '').trim().toLowerCase(), pass = String(req.pass || '');
+  const cache = CacheService.getScriptCache();
+  const fk = 'fail_' + user.slice(0, 40), fails = Number(cache.get(fk) || 0), gfails = Number(cache.get('fail__all') || 0);
+  if (fails >= MAX_FAILS || gfails >= 30) throw err_('Too many wrong attempts. Please wait 15 minutes and try again.');
+  const all = logins_(), rec = all[user];
+  const good = rec ? hash_(pass, rec.s) === rec.h : (hash_(pass, 'none'), false);
+  if (!good) {
+    cache.put(fk, String(fails + 1), 900);
+    cache.put('fail__all', String(gfails + 1), 900);
+    if (!Object.keys(all).length) throw err_('No admin login has been set up yet. In the school Google Sheet, use School admin > Add or change admin login.');
+    throw err_('Wrong username or password.');
+  }
+  cache.remove(fk);
+  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').toLowerCase();
+  cache.put('t_' + token, JSON.stringify({ u: user, v: rec.v }), SESSION_SECONDS);
+  return { token: token, user: user };
+}
+
+function auth_(token) {
+  token = String(token || '');
+  if (!/^[a-f0-9]{64}$/.test(token)) return null;
+  const cache = CacheService.getScriptCache(), raw = cache.get('t_' + token);
+  if (!raw) return null;
+  const s = JSON.parse(raw), rec = logins_()[s.u];
+  if (!rec || rec.v !== s.v) { cache.remove('t_' + token); return null; }
+  cache.put('t_' + token, raw, SESSION_SECONDS);
+  return s.u;
+}
+
+/* ---------- sheets ---------- */
+
+function setupSheets_() {
+  const ss = SpreadsheetApp.getActive();
+  sheet_('Students', STUDENT_FIELDS);
+  sheet_('Fees', FEE_FIELDS);
+  const first = ss.getSheets()[0];
+  if (ss.getSheets().length > 2 && first.getName() !== 'Students' && first.getName() !== 'Fees' && first.getLastRow() === 0) ss.deleteSheet(first);
+}
+
+function sheet_(name, fields) {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  const lastCol = sh.getLastColumn();
+  const head = lastCol ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(v => String(v).trim()) : [];
+  const col = {};
+  let added = false;
+  fields.forEach(f => {
+    let i = head.indexOf(f[1]);
+    if (i < 0) { head.push(f[1]); i = head.length - 1; added = true; }
+    col[f[0]] = i + 1;
+  });
+  if (added) {
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return { sh: sh, col: col, width: head.length };
+}
+
+function tz_() { return SpreadsheetApp.getActive().getSpreadsheetTimeZone(); }
+function isDateObj_(v) { return Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime()); }
+
+function fromCell_(k, v, tz) {
+  if (v === '' || v === null || v === undefined) return '';
+  if (isDateObj_(v)) return Utilities.formatDate(v, tz, k === 'month' ? 'yyyy-MM' : k === 'updated' ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd');
+  if (NUMS[k]) { const n = Number(v); return isNaN(n) ? '' : n; }
+  const s = String(v).trim();
+  if (DATES[k]) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+  }
+  return s;
+}
+
+function toCell_(k, v) {
+  if (v === '' || v === null || v === undefined) return '';
+  if (NUMS[k]) { const n = Number(v); return isNaN(n) ? '' : n; }
+  if (DATES[k]) return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+  return "'" + String(v); // stored as plain text, never as a formula or number
+}
+
+function rows_(t, fields) {
+  const n = t.sh.getLastRow();
+  if (n < 2) return [];
+  const vals = t.sh.getRange(2, 1, n - 1, t.width).getValues(), tz = tz_();
+  return vals.map((r, i) => {
+    const o = { _row: i + 2 };
+    fields.forEach(f => { o[f[0]] = fromCell_(f[0], r[t.col[f[0]] - 1], tz); });
+    return o;
+  });
+}
+
+function writeRow_(t, row, o, fields) {
+  const cells = fields.map(f => [t.col[f[0]], toCell_(f[0], o[f[0]])]);
+  const cols = cells.map(c => c[0]);
+  if (cols.every((c, i) => c === cols[0] + i)) t.sh.getRange(row, cols[0], 1, cols.length).setValues([cells.map(c => c[1])]);
+  else cells.forEach(c => t.sh.getRange(row, c[0]).setValue(c[1]));
+}
+
+function deleteRows_(t, rows) {
+  rows.sort((a, b) => b - a).forEach(r => t.sh.deleteRow(r));
+}
+
+/* ---------- records ---------- */
+
+function data_() {
+  const st = sheet_('Students', STUDENT_FIELDS), fe = sheet_('Fees', FEE_FIELDS);
+  const students = rows_(st, STUDENT_FIELDS).filter(s => s.id || s.name);
+  const noId = students.filter(s => !s.id);
+  if (noId.length) { // rows typed straight into the sheet get a record ID
+    const lock = LockService.getScriptLock();
+    if (lock.tryLock(10000)) {
+      try { noId.forEach(s => { s.id = newId_(); st.sh.getRange(s._row, st.col.id).setValue("'" + s.id); }); } finally { lock.releaseLock(); }
+    }
+  }
+  const fees = rows_(fe, FEE_FIELDS).filter(f => f.studentId && /^\d{4}-\d{2}$/.test(f.month));
+  students.concat(fees).forEach(o => { delete o._row; });
+  return {
+    students: students.filter(s => s.id), fees: fees, settings: settings_(),
+    sheetUrl: SpreadsheetApp.getActive().getUrl(), today: Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd')
+  };
+}
+
+function err_(m) { const e = new Error(m); e.user = true; return e; }
+function clean_(v, max) { return String(v === null || v === undefined ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max); }
+function line_(v, max) { return clean_(v, max).replace(/\n/g, ' '); }
+function isDate_(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00Z').getTime()) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s; }
+function now_() { return Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm'); }
+function newId_() { return 'S' + Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase(); }
+function amount_(v, label, blankOk) {
+  if ((v === '' || v === null || v === undefined) && blankOk) return '';
+  const n = Number(v === '' || v === null || v === undefined ? 0 : v);
+  if (isNaN(n) || n < 0 || n > 10000000) throw err_('Please check the ' + label + '.');
+  return Math.round(n * 100) / 100;
+}
+
+function saveStudent_(s) {
+  const o = {
+    admNo: line_(s.admNo, 40), name: line_(s.name, 120), cls: line_(s.cls, 40), section: line_(s.section, 20),
+    parent: line_(s.parent, 120), phone: line_(s.phone, 40), address: clean_(s.address, 400), notes: clean_(s.notes, 1500)
+  };
+  if (!o.name) throw err_("Please enter the student's name.");
+  ['dob', 'joined', 'left'].forEach(k => {
+    o[k] = line_(s[k], 10);
+    if (o[k] && !isDate_(o[k])) throw err_('Please check the dates.');
+  });
+  if (o.joined && o.left && o.left < o.joined) throw err_('The leaving date is before the joining date.');
+  o.fee = amount_(s.fee, 'monthly fee', true);
+  o.updated = now_();
+  const t = sheet_('Students', STUDENT_FIELDS), list = rows_(t, STUDENT_FIELDS);
+  let row, old = null;
+  if (s.id) {
+    old = list.filter(r => r.id === String(s.id))[0];
+    if (!old) throw err_('This student was not found. The record may have been deleted. Please reload the page.');
+    row = old._row; o.id = old.id;
+  } else {
+    o.id = newId_(); row = Math.max(t.sh.getLastRow() + 1, 2);
+  }
+  if (o.admNo) {
+    const dup = list.filter(r => r.id !== o.id && r.admNo && r.admNo.toLowerCase() === o.admNo.toLowerCase())[0];
+    if (dup) throw err_('Admission no ' + o.admNo + ' is already used by ' + dup.name + '.');
+  }
+  writeRow_(t, row, o, STUDENT_FIELDS);
+  if (old && old.name !== o.name) { // keep the name column in the Fees sheet in step
+    const fe = sheet_('Fees', FEE_FIELDS);
+    rows_(fe, FEE_FIELDS).filter(f => f.studentId === o.id).forEach(f => fe.sh.getRange(f._row, fe.col.name).setValue("'" + o.name));
+  }
+  return o;
+}
+
+function deleteStudent_(id) {
+  const t = sheet_('Students', STUDENT_FIELDS), s = rows_(t, STUDENT_FIELDS).filter(r => r.id === id)[0];
+  if (!s) throw err_('This student was not found. Please reload the page.');
+  const fe = sheet_('Fees', FEE_FIELDS);
+  deleteRows_(fe, rows_(fe, FEE_FIELDS).filter(f => f.studentId === id).map(f => f._row));
+  t.sh.deleteRow(s._row);
+}
+
+function saveFee_(f) {
+  const o = { studentId: line_(f.studentId, 40), month: line_(f.month, 7) };
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.month)) throw err_('Please check the fee month.');
+  const st = rows_(sheet_('Students', STUDENT_FIELDS), STUDENT_FIELDS).filter(s => s.id === o.studentId)[0];
+  if (!st) throw err_('This student was not found. Please reload the page.');
+  o.name = st.name;
+  o.due = amount_(f.due, 'amount due');
+  o.paid = amount_(f.paid, 'amount paid');
+  o.paidOn = line_(f.paidOn, 10);
+  if (o.paidOn && !isDate_(o.paidOn)) throw err_('Please check the payment date.');
+  o.mode = line_(f.mode, 30); o.receipt = line_(f.receipt, 40); o.note = line_(f.note, 300);
+  o.updated = now_();
+  const t = sheet_('Fees', FEE_FIELDS), old = rows_(t, FEE_FIELDS).filter(r => r.studentId === o.studentId && r.month === o.month);
+  writeRow_(t, old.length ? old[0]._row : Math.max(t.sh.getLastRow() + 1, 2), o, FEE_FIELDS);
+  if (old.length > 1) deleteRows_(t, old.slice(1).map(r => r._row));
+  return o;
+}
+
+function deleteFee_(studentId, month) {
+  const t = sheet_('Fees', FEE_FIELDS);
+  deleteRows_(t, rows_(t, FEE_FIELDS).filter(r => r.studentId === studentId && r.month === month).map(r => r._row));
+}
+
+/* ---------- settings ---------- */
+
+function settings_() {
+  const s = JSON.parse(PropertiesService.getScriptProperties().getProperty('settings') || '{}');
+  return {
+    start: s.start >= 1 && s.start <= 12 ? s.start : 6,
+    months: Array.isArray(s.months) ? s.months : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    classFees: s.classFees && typeof s.classFees === 'object' ? s.classFees : {},
+    from: /^\d{4}-\d{2}$/.test(s.from || '') ? s.from : ''
+  };
+}
+
+function saveSettings_(s) {
+  const start = Number(s.start);
+  if (!(start >= 1 && start <= 12 && start % 1 === 0)) throw err_('Please choose the month the school year starts.');
+  const months = (Array.isArray(s.months) ? s.months : []).map(Number).filter((m, i, a) => m >= 1 && m <= 12 && m % 1 === 0 && a.indexOf(m) === i).sort((a, b) => a - b);
+  if (!months.length) throw err_('Choose at least one month when fees are charged.');
+  const classFees = {};
+  Object.keys(s.classFees || {}).slice(0, 40).forEach(k => {
+    const v = s.classFees[k];
+    if (v === '' || v === null || v === undefined) return;
+    classFees[line_(k, 40)] = amount_(v, 'fee for ' + line_(k, 40));
+  });
+  const from = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(s.from || '')) ? String(s.from) : '';
+  const out = { start: start, months: months, classFees: classFees, from: from };
+  PropertiesService.getScriptProperties().setProperty('settings', JSON.stringify(out));
+  return out;
+}
